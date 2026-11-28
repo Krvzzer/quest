@@ -51,7 +51,9 @@ export function importMerge(text,backup=true){
 
   // Trabaja sobre una copia: cualquier excepción deja intacto el estado activo.
   const next=JSON.parse(JSON.stringify(st));
-  if(!isRecord(next.items)||!isRecord(next.conf)||!Array.isArray(next.hist))throw new Error('el progreso local necesita una copia de seguridad antes de combinarse');
+  if(!isRecord(next.items)||!isRecord(next.conf)||!Array.isArray(next.hist)||next.hist.some(h=>!validHistory(h)))throw new Error('el progreso local necesita una copia de seguridad antes de combinarse');
+  if(!isRecord(next.ach))next.ach={};
+  if(!isRecord(next.open))next.open={};
   if(backup)try{localStorage.setItem(KEY+':prebackup',JSON.stringify(st))}catch(e){}
   let n=0;
   for(const[id,r]of Object.entries(o.items)){
