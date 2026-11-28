@@ -37,7 +37,7 @@ Meta-Teacher may:
 5. Retrieve evidence from an initial curated source library.
 6. Discover candidate sources and register them as pending review.
 7. Produce self-audit reports, hypotheses, and improvement proposals.
-8. Persist its research history and decisions.
+8. Persist its research history and decisions in a private backend in a later increment; the first repository inventory is generated locally.
 
 Meta-Teacher must not:
 - Write to or alter `engine.js`, `data.js`, `store.js`, or production learner state.
