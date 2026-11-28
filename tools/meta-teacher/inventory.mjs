@@ -11,7 +11,7 @@
  */
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { dirname, resolve } from 'node:path';
+import { dirname, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
@@ -146,7 +146,7 @@ async function main() {
   const outIndex = process.argv.indexOf('--out');
   if (outIndex !== -1) {
     const outputPath = resolve(ROOT, process.argv[outIndex + 1] || '');
-    if (outputPath === ROOT || !outputPath.startsWith(ROOT + '/')) {
+    const outputRelative = relative(ROOT, outputPath);\n    if (!outputRelative || outputRelative.startsWith('..') || isAbsolute(outputRelative)) {
       throw new Error('--out debe apuntar a un archivo dentro del repositorio.');
     }
     await mkdir(dirname(outputPath), { recursive: true });
