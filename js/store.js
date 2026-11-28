@@ -23,7 +23,7 @@ export const exportData=()=>JSON.stringify({app:'nippon-quest',v:2,at:Date.now()
 const num=Number.isFinite;
 // Combina un progreso exportado con el local. Valida primero y aplica sobre una copia.
 const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-const safeKey=k=>typeof k==='string'&&k.length>0&&k.length<=128&&!Object.prototype.hasOwnProperty.call(Object.prototype,k);
+const safeKey=k=>typeof k==='string'&&k.length>0&&k.length<=128&&!['__proto__','prototype','constructor'].includes(k)&&!Object.prototype.hasOwnProperty.call(Object.prototype,k);
 const safeCount=v=>Number.isSafeInteger(v)&&v>=0;
 const validHistory=h=>isRecord(h)&&Number.isSafeInteger(h.d)&&typeof h.m==='string'&&h.m.length<=32&&safeCount(h.n)&&safeCount(h.ok)&&h.ok<=h.n;
 export function importMerge(text,backup=true){
