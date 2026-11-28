@@ -23,7 +23,7 @@ export const exportData=()=>JSON.stringify({app:'nippon-quest',v:2,at:Date.now()
 const num=Number.isFinite;
 // Combina un progreso exportado con el local. Valida primero y aplica sobre una copia.
 const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-const safeKey=k=>typeof k==='string'&&k.length>0&&k.length<=128&&!['__proto__','prototype','constructor'].includes(k);
+const safeKey=k=>typeof k==='string'&&k.length>0&&k.length<=128&&!Object.prototype.hasOwnProperty.call(Object.prototype,k);
 const safeCount=v=>Number.isSafeInteger(v)&&v>=0;
 const validHistory=h=>isRecord(h)&&Number.isSafeInteger(h.d)&&typeof h.m==='string'&&h.m.length<=32&&safeCount(h.n)&&safeCount(h.ok)&&h.ok<=h.n;
 export function importMerge(text,backup=true){
@@ -66,7 +66,7 @@ export function importMerge(text,backup=true){
   const seen=new Set(next.hist.map(h=>[h.d,h.m,h.n,h.ok].join()));
   (o.hist||[]).forEach(h=>{const key=[h.d,h.m,h.n,h.ok].join();if(!seen.has(key)){next.hist.push(h);seen.add(key)}});
   next.hist.sort((a,b)=>a.d-b.d);next.hist=next.hist.slice(-90);
-  const a=next.day,b=o.day;
-  if(b&&b.d){if(!a.d||b.d>a.d)next.day=b;else if(b.d===a.d){for(const k of['correct','sessions','streak'])a[k]=Math.max(a[k]||0,b[k]||0);a.paid={...(a.paid||{}),...(b.paid||{})}}}
+  const a=isRecord(next.day)?next.day:(next.day={}),b=o.day;
+  if(b&&b.d){if(!a.d||b.d>a.d)next.day=b;else if(b.d===a.d){for(const k of['correct','sessions','streak'])a[k]=Math.max(a[k]||0,b[k]||0);a.paid={...(isRecord(a.paid)?a.paid:{}),...(b.paid||{})}}}
   st=next;flush();return{items:n};
 }
