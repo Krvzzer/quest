@@ -21,27 +21,52 @@ addEventListener('pagehide',flush);
 // ---- Sincronización manual entre dispositivos ----
 export const exportData=()=>JSON.stringify({app:'nippon-quest',v:2,at:Date.now(),data:st});
 const num=Number.isFinite;
-// Combina un progreso exportado con el local: por carácter gana el más reciente (l), sin perder los contadores.
+// Combina un progreso exportado con el local. Valida primero y aplica sobre una copia.
+const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const safeKey=k=>typeof k==='string'&&k.length>0&&k.length<=128&&!['__proto__','prototype','constructor'].includes(k);
+const safeCount=v=>Number.isSafeInteger(v)&&v>=0;
+const validHistory=h=>isRecord(h)&&Number.isSafeInteger(h.d)&&typeof h.m==='string'&&h.m.length<=32&&safeCount(h.n)&&safeCount(h.ok)&&h.ok<=h.n;
 export function importMerge(text,backup=true){
   let p;try{p=JSON.parse(String(text).trim())}catch(e){throw new Error('el texto no es un progreso válido')}
   const o=p&&p.app==='nippon-quest'?p.data:null;
-  if(!o||!(o.v===1||o.v===2)||!o.items||typeof o.items!=='object'||!o.conf||typeof o.conf!=='object'||!num(o.xp))throw new Error('formato no reconocido');
-  if(backup)try{localStorage.setItem(KEY+':prebackup',JSON.stringify(st))}catch(e){} // respaldo por si algo sale mal
+  if(!isRecord(o)||!(o.v===1||o.v===2)||!isRecord(o.items)||!isRecord(o.conf)||!num(o.xp))throw new Error('formato no reconocido');
+
+  // Rechaza estructuras peligrosas o inconsistentes antes de tocar el progreso local.
+  for(const[id,r]of Object.entries(o.items)){
+    if(!safeKey(id)||!isRecord(r)||!Number.isInteger(r.s)||r.s<0||r.s>5||!safeCount(r.ok)||!safeCount(r.ko))throw new Error('el progreso contiene un registro de carácter inválido');
+    for(const k of['l','d','t'])if(r[k]!==undefined&&(!Number.isSafeInteger(r[k])||r[k]<0))throw new Error('el progreso contiene fechas o tiempos inválidos');
+  }
+  for(const[k,v]of Object.entries(o.conf))if(!safeKey(k)||!safeCount(v))throw new Error('el progreso contiene confusiones inválidas');
+  for(const field of['ach','open'])if(o[field]!==undefined){
+    if(!isRecord(o[field])||Object.entries(o[field]).some(([k,v])=>!safeKey(k)||!(v===1||v===true)))throw new Error('el progreso contiene desbloqueos o medallas inválidos');
+  }
+  if(o.hist!==undefined&&(!Array.isArray(o.hist)||o.hist.length>90||o.hist.some(h=>!validHistory(h))))throw new Error('el historial del progreso no es válido');
+  if(o.day!==undefined&&o.day!==null){
+    const d=o.day;
+    if(!isRecord(d)||(d.d!==undefined&&(typeof d.d!=='string'||d.d.length>16))||
+      ['correct','sessions','streak'].some(k=>d[k]!==undefined&&!safeCount(d[k]))||
+      (d.paid!==undefined&&(!isRecord(d.paid)||Object.entries(d.paid).some(([k,v])=>!safeKey(k)||!(v===1||v===true)))))
+      throw new Error('el resumen diario del progreso no es válido');
+  }
+
+  // Trabaja sobre una copia: cualquier excepción deja intacto el estado activo.
+  const next=JSON.parse(JSON.stringify(st));
+  if(!isRecord(next.items)||!isRecord(next.conf)||!Array.isArray(next.hist))throw new Error('el progreso local necesita una copia de seguridad antes de combinarse');
+  if(backup)try{localStorage.setItem(KEY+':prebackup',JSON.stringify(st))}catch(e){}
   let n=0;
   for(const[id,r]of Object.entries(o.items)){
-    if(!r||!num(r.s)||!num(r.ok)||!num(r.ko))continue;
-    const m=st.items[id];
-    if(!m){st.items[id]={...r};n++;continue}
+    const m=Object.prototype.hasOwnProperty.call(next.items,id)?next.items[id]:null;
+    if(!m){next.items[id]={...r};n++;continue}
     const rw=(r.l||0)>(m.l||0)||((r.l||0)===(m.l||0)&&r.ok+r.ko>m.ok+m.ko),w=rw?{...r}:{...m};
-    w.ok=Math.max(r.ok,m.ok);w.ko=Math.max(r.ko,m.ko);st.items[id]=w;if(rw)n++;
+    w.ok=Math.max(r.ok,m.ok);w.ko=Math.max(r.ko,m.ko);next.items[id]=w;if(rw)n++;
   }
-  for(const[k,v]of Object.entries(o.conf))if(num(v))st.conf[k]=Math.max(st.conf[k]||0,v);
-  for(const k of['xp','tot','ok','best','exams','bestExam'])if(num(o[k]))st[k]=Math.max(st[k]||0,o[k]);
-  Object.assign(st.ach,o.ach||{});Object.assign(st.open,o.open||{});
-  const seen=new Set(st.hist.map(h=>[h.d,h.m,h.n,h.ok].join()));
-  (o.hist||[]).forEach(h=>{if(h&&num(h.d)&&!seen.has([h.d,h.m,h.n,h.ok].join()))st.hist.push(h)});
-  st.hist.sort((a,b)=>a.d-b.d);st.hist=st.hist.slice(-90);
-  const a=st.day,b=o.day;
-  if(b&&b.d){if(!a.d||b.d>a.d)st.day=b;else if(b.d===a.d){for(const k of['correct','sessions','streak'])a[k]=Math.max(a[k]||0,b[k]||0);a.paid={...(a.paid||{}),...(b.paid||{})}}}
-  flush();return{items:n};
+  for(const[k,v]of Object.entries(o.conf))next.conf[k]=Math.max(next.conf[k]||0,v);
+  for(const k of['xp','tot','ok','best','exams','bestExam'])if(num(o[k]))next[k]=Math.max(next[k]||0,o[k]);
+  Object.assign(next.ach,o.ach||{});Object.assign(next.open,o.open||{});
+  const seen=new Set(next.hist.map(h=>[h.d,h.m,h.n,h.ok].join()));
+  (o.hist||[]).forEach(h=>{const key=[h.d,h.m,h.n,h.ok].join();if(!seen.has(key)){next.hist.push(h);seen.add(key)}});
+  next.hist.sort((a,b)=>a.d-b.d);next.hist=next.hist.slice(-90);
+  const a=next.day,b=o.day;
+  if(b&&b.d){if(!a.d||b.d>a.d)next.day=b;else if(b.d===a.d){for(const k of['correct','sessions','streak'])a[k]=Math.max(a[k]||0,b[k]||0);a.paid={...(a.paid||{}),...(b.paid||{})}}}
+  st=next;flush();return{items:n};
 }
