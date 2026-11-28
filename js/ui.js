@@ -1,6 +1,6 @@
 // Pantallas y minijuegos. Toda la lógica de decisión vive en engine.js.
 import {WORLDS} from './data.js';
-import {get,reset,exportData,importMerge} from './store.js';
+import {get,reset} from './store.js';
 import * as E from './engine.js';
 import * as Sync from './sync.js';
 
@@ -54,9 +54,6 @@ export function init(){
       chk:chk,
       syl:()=>syl(+x),
       clr:clr,
-      exp:doExport,
-      imp:doImport,
-      dl:doDownload,
       synclogin:()=>syncAct(()=>Sync.login($('#sbEmail').value,$('#sbPassword').value)),
       synclogout:()=>syncAct(()=>Sync.logout()),
       syncnow:()=>syncAct(()=>Sync.syncNow()),
@@ -266,21 +263,6 @@ function syncPanel(){
     </section>`;
 }
 
-// Sincronización manual: exportar acá, importar en el otro dispositivo (se combinan, no se pisan)
-const syncMsg=t=>{const m=$('#syncmsg');m&&(m.textContent=t)};
-function doExport(){
-  const t=exportData();
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>syncMsg('Progreso copiado. Pegalo en el otro dispositivo (podés mandártelo por WhatsApp o notas).')).catch(()=>{const a=$('#sync');a.value=t;a.select();syncMsg('No pude copiar solo: el texto quedó en la caja, copialo a mano.')});
-}
-function doDownload(){
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportData()],{type:'application/json'}));
-  a.download='nippon-quest-progreso.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function doImport(){
-  try{const r=importMerge($('#sync').value);stats();syncMsg(`Listo: se combinaron ${r.items} caracteres. Ahora hacelo al revés (exportar acá, importar en el otro) para que los dos queden iguales.`)}
-  catch(e){syncMsg('No se pudo importar: '+e.message)}
-}
-
 function stats(){
   S=null;const s=get(),acc=s.tot?Math.round(s.ok/s.tot*100):0;
   const errs=Object.entries(s.items).filter(([,r])=>r.ko>0).sort((a,b)=>b[1].ko-a[1].ko).slice(0,8).map(([k,r])=>`<span class="chip s${Math.max(0,Math.min(5,Number.isInteger(r.s)?r.s:0))}" title="${r.ko} errores">${esc(k.replace('w:',''))}<sup>${r.ko}</sup></span>`).join('')||'<small class="muted">Sin errores registrados.</small>';
@@ -290,9 +272,6 @@ function stats(){
   <div class="two"><section class="panel"><h3 class="stats-section-title">Errores frecuentes</h3><div class="chips">${errs}</div></section><section class="panel"><h3 class="stats-section-title">Confusiones</h3><ul class="missions">${cf}</ul></section></div>
   <h3 class="stats-section-title">Dominados y pendientes</h3>${WORLDS.map(w=>`<section class="panel"><h4>${w.e} ${w.n} · ${Math.round(E.frac(w)*100)}%</h4>${E.unlocked(w)?chips(w):'<small class="muted">Bloqueado</small>'}</section>`).join('')}
   <h3>めだる</h3><div class="medals">${E.ACH.map(a=>`<div class="m ${s.ach[a.id]?'on':''}"><b>${s.ach[a.id]?'🏅':'⚪'} ${a.t}</b><small>${a.d}</small></div>`).join('')}</div>
-  ${syncPanel()}<h3>Sincronización manual (respaldo)</h3><section class="panel"><p class="muted">Copiá tu progreso acá y pegalo en el otro dispositivo. Se combinan: por cada carácter gana lo practicado más recientemente, y no se pierde nada de ninguno de los dos.</p>
-  <div class="row"><button class="btn" data-a="exp">Copiar mi progreso</button><button class="btn alt" data-a="dl">Descargar copia</button></div>
-  <textarea id="sync" rows="3" placeholder="Pegá acá el progreso del otro dispositivo" style="width:100%;margin:10px 0;font:inherit;font-size:16px;padding:10px;border-radius:10px;min-height:72px"></textarea>
-  <div class="row"><button class="btn" data-a="imp">Importar y combinar</button></div><p class="muted" id="syncmsg"></p></section>
+  ${syncPanel()}
   <p><button class="btn ghost" data-a="reset">Reiniciar progreso</button></p>`);
 }
