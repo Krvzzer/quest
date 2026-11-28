@@ -69,8 +69,8 @@ Produces structured findings with: problem statement, supporting observations, a
 ### 4.5 Validation lab
 MVP 0.1 may design evaluations and report missing evidence. Actual learner-facing experiments and treatment changes are later stages and require explicit approval.
 
-### 4.6 Review interface
-A dedicated section in the existing PWA displays system inventory, audit findings, source candidates, hypotheses, proposals, and decision history. It is read-only with respect to the learning engine in MVP 0.1.
+### 4.6 Internal review and reporting
+Meta-Teacher has no student-facing panel and no dashboard embedded in the PWA. MVP 0.1 exposes reports through local JSON artifacts, structured logs, and developer-only review workflows. A separate private administrative interface may be considered later, but it is not part of the current scope.
 
 ## 5. Knowledge trust model
 
@@ -139,7 +139,7 @@ Every decision records actor, timestamp, rationale, evidence, previous state, an
 3. Learning-signal contract and privacy/minimisation rules.
 4. Initial source registry and human review workflow.
 5. First evidence-linked pedagogical auditor.
-6. Read-only PWA dashboard.
+6. Developer-only reports and review artifacts; no Meta-Teacher UI inside the learner PWA.
 7. Controlled experiment design and later supervised execution.
 
 ## 11. Acceptance criteria for the first demonstrator
