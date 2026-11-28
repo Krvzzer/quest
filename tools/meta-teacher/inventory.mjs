@@ -50,10 +50,10 @@ function functionLocations(source, names) {
 }
 
 function parseModes(source) {
-  const block = /const\\s+MODES\\s*=\\s*\\[([\\s\\S]*?)\\];/.exec(source)?.[1] || '';
-  const modes = [...block.matchAll(/\\[\\s*'([^']+)'\\s*,\\s*'([^']+)'\\s*,\\s*'([^']+)'\\s*\\]/g)]
+  const block = /const\s+MODES\s*=\s*\[([\s\S]*?)\];/.exec(source)?.[1] || '';
+  const modes = [...block.matchAll(/\[\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*\]/g)]
     .map(match => ({ id: match[1], label: match[2], description: match[3] }));
-  if (/\\['exam',\\s*'Examen final'\\]/.test(source)) {
+  if (/\['exam',\s*'Examen final'\]/.test(source)) {
     modes.push({ id: 'exam', label: 'Examen final', description: 'Evaluación final' });
   }
   return modes;
