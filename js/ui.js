@@ -5,6 +5,7 @@ import * as E from './engine.js';
 import * as Sync from './sync.js';
 
 const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KURU_MARK = '<img class="kuru-mark" src="./icons/kuru.svg" alt="">';
 const WORLD_ART={1:'hiragana',2:'dakuten',3:'combinations',4:'katakana',5:'vocabulary',6:'conversation'};
 const KURU_TIPS={
@@ -228,7 +229,7 @@ function insights(){
   const byDay={};(s.hist||[]).forEach(h=>{const o=byDay[h.d]=byDay[h.d]||{n:0,ok:0};o.n+=h.n;o.ok+=h.ok});
   const td=E.today(),days=Object.keys(byDay).map(Number).sort((a,b)=>b-a).slice(0,7).reverse();
   const evo=days.map(d=>{const o=byDay[d];return`<li>${d===td?'Hoy':'Hace '+(td-d)+' d'}<span>${o.n?Math.round(o.ok/o.n*100):0}% · ${o.n} resp.</span></li>`}).join('')||'<div class="empty-history"><img src="./icons/kuru-rest.svg" alt="Kuru descansando"><small class="muted">Aún no hay sesiones registradas. ¡Tu aventura empieza cuando quieras!</small></div>';
-  const hist=(s.hist||[]).slice(-5).reverse().map(h=>`<li>${MODE_NAME[h.m]||h.m}<span>${h.ok}/${h.n}</span></li>`).join('');
+  const hist=(s.hist||[]).slice(-5).reverse().map(h=>`<li>${Object.prototype.hasOwnProperty.call(MODE_NAME,h.m)?MODE_NAME[h.m]:esc(h.m)}<span>${h.ok}/${h.n}</span></li>`).join('');
   const dueChips=due.slice(0,16).map(i=>`<span class="chip s${E.rec(i.id).s}" title="${i.r[0]}">${i.jp}</span>`).join('')||'<small class="muted">Nada vencido. ¡Buen trabajo!</small>';
   return`<h3>しゅうとくとふくしゅう</h3><div class="kpis"><div><b>${m}/${its.length}</b><small class="kpi-label">dominados</small></div><div><b>${due.length}</b><small class="kpi-label">para repasar hoy</small></div><div><b>${avg}</b><small class="kpi-label">reconocimiento medio</small></div></div>
   <div class="two"><section class="panel"><h3>きょうのふくしゅう</h3><div class="chips">${dueChips}</div></section><section class="panel"><h3 class="stats-section-title">Precisión por día</h3><ul class="missions">${evo}</ul></section></div>${hist?`<section class="panel"><h3>Últimas sesiones</h3><ul class="missions">${hist}</ul></section>`:''}`;
@@ -282,8 +283,8 @@ function doImport(){
 
 function stats(){
   S=null;const s=get(),acc=s.tot?Math.round(s.ok/s.tot*100):0;
-  const errs=Object.entries(s.items).filter(([,r])=>r.ko>0).sort((a,b)=>b[1].ko-a[1].ko).slice(0,8).map(([k,r])=>`<span class="chip s${r.s}" title="${r.ko} errores">${k.replace('w:','')}<sup>${r.ko}</sup></span>`).join('')||'<small class="muted">Sin errores registrados.</small>';
-  const cf=Object.entries(s.conf).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,n])=>`<li>${k.split('>').join(' ≠ ')}<span>${n}×</span></li>`).join('')||'<small class="muted">Aún no hay confusiones registradas.</small>';
+  const errs=Object.entries(s.items).filter(([,r])=>r.ko>0).sort((a,b)=>b[1].ko-a[1].ko).slice(0,8).map(([k,r])=>`<span class="chip s${Math.max(0,Math.min(5,Number.isInteger(r.s)?r.s:0))}" title="${r.ko} errores">${esc(k.replace('w:',''))}<sup>${r.ko}</sup></span>`).join('')||'<small class="muted">Sin errores registrados.</small>';
+  const cf=Object.entries(s.conf).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,n])=>`<li>${esc(k.split('>').join(' ≠ '))}<span>${n}×</span></li>`).join('')||'<small class="muted">Aún no hay confusiones registradas.</small>';
   view(`<h2>きろく</h2><div class="kpis"><div><b>${acc}%</b><small class="kpi-label">precisión</small></div><div><b>${s.tot}</b><small class="kpi-label">respuestas</small></div><div><b>${s.best}</b><small class="kpi-label">mejor racha</small></div><div><b>${E.level(s.xp)}</b><small class="kpi-label">nivel</small></div></div>
   ${insights()}
   <div class="two"><section class="panel"><h3 class="stats-section-title">Errores frecuentes</h3><div class="chips">${errs}</div></section><section class="panel"><h3 class="stats-section-title">Confusiones</h3><ul class="missions">${cf}</ul></section></div>
