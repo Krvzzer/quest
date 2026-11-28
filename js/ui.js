@@ -229,7 +229,7 @@ function insights(){
   const byDay={};(s.hist||[]).forEach(h=>{const o=byDay[h.d]=byDay[h.d]||{n:0,ok:0};o.n+=h.n;o.ok+=h.ok});
   const td=E.today(),days=Object.keys(byDay).map(Number).sort((a,b)=>b-a).slice(0,7).reverse();
   const evo=days.map(d=>{const o=byDay[d];return`<li>${d===td?'Hoy':'Hace '+(td-d)+' d'}<span>${o.n?Math.round(o.ok/o.n*100):0}% · ${o.n} resp.</span></li>`}).join('')||'<div class="empty-history"><img src="./icons/kuru-rest.svg" alt="Kuru descansando"><small class="muted">Aún no hay sesiones registradas. ¡Tu aventura empieza cuando quieras!</small></div>';
-  const hist=(s.hist||[]).slice(-5).reverse().map(h=>`<li>${MODE_NAME[h.m]||esc(h.m)}<span>${h.ok}/${h.n}</span></li>`).join('');
+  const hist=(s.hist||[]).slice(-5).reverse().map(h=>`<li>${Object.prototype.hasOwnProperty.call(MODE_NAME,h.m)?MODE_NAME[h.m]:esc(h.m)}<span>${h.ok}/${h.n}</span></li>`).join('');
   const dueChips=due.slice(0,16).map(i=>`<span class="chip s${E.rec(i.id).s}" title="${i.r[0]}">${i.jp}</span>`).join('')||'<small class="muted">Nada vencido. ¡Buen trabajo!</small>';
   return`<h3>しゅうとくとふくしゅう</h3><div class="kpis"><div><b>${m}/${its.length}</b><small class="kpi-label">dominados</small></div><div><b>${due.length}</b><small class="kpi-label">para repasar hoy</small></div><div><b>${avg}</b><small class="kpi-label">reconocimiento medio</small></div></div>
   <div class="two"><section class="panel"><h3>きょうのふくしゅう</h3><div class="chips">${dueChips}</div></section><section class="panel"><h3 class="stats-section-title">Precisión por día</h3><ul class="missions">${evo}</ul></section></div>${hist?`<section class="panel"><h3>Últimas sesiones</h3><ul class="missions">${hist}</ul></section>`:''}`;
