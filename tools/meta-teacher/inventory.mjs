@@ -90,7 +90,7 @@ async function main() {
   const engineFunctions = ['seed', 'core', 'frac', 'unlocked', 'due', 'unl', 'allK', 'sim', 'topConf', 'pick', 'poolFor', 'makeQ', 'grade', 'endSession', 'explain', 'advice'];
   const engineRules = [
     { id: 'mastery-levels', description: 'Item mastery is represented on a 0–5 scale.', evidence: functionLocations(engine, ['rec', 'frac', 'grade']) },
-    { id: 'spaced-review', description: 'Review intervals are configured by mastery level.', evidence: functionLocations(engine, ['today', 'grade']) },
+    { id: 'spaced-review', description: 'Review intervals are configured by mastery level.', evidence: functionLocations(engine, ['INT', 'today', 'grade']) },
     { id: 'confusion-tracking', description: 'Kana confusions are counted as target>chosen pairs and surfaced after repeated occurrences.', evidence: functionLocations(engine, ['topConf', 'grade']) },
     { id: 'weighted-selection', description: 'Exercise selection weights mastery, errors, confusion, review due state, and a small response-time signal.', evidence: functionLocations(engine, ['pick', 'poolFor']) },
     { id: 'session-history', description: 'Session summaries are appended to a bounded local history.', evidence: functionLocations(engine, ['endSession']) }
