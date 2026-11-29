@@ -43,7 +43,8 @@ async function main() {
   const grade = section(engine, 'export function grade(', '\nexport function endSession(');
   const makeQ = section(engine, 'export function makeQ(', '\nexport const day=');
   const modesMatch = ui.match(/const MODES=\[([\s\S]*?)\n\];/);
-  const uiModes = modesMatch ? [...modesMatch[1].matchAll(/\['([^']+)'/g)].map(m => m[1]) : [];\n  if (/data-a=\\"play:exam:/.test(ui)) uiModes.push('exam');
+  const uiModes = modesMatch ? [...modesMatch[1].matchAll(/\['([^']+)'/g)].map(m => m[1]) : [];
+  if (/data-a="play:exam:/.test(ui)) uiModes.push('exam');
   const generatorModes = ['mix', 'quick', 'read', 'combat', 'build'];
   const uiStart = lineAt(ui, /function start\(mode,w\)/);
   const uiNext = lineAt(ui, /function nextQ\(\)/);
