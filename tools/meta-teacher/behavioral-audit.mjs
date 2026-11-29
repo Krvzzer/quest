@@ -75,7 +75,7 @@ async function main() {
       summary: 'The memory mode increments its local mistake counter when a pair is wrong, but the memory handler contains no E.grade(..., false) call. Correct matches do call E.grade(..., true).',
       impact: 'Incorrect matches in this mode do not increment the affected item ko count, lower its mastery, or schedule its review through the normal grading path. The UI mistake count is session-local.',
       alternativeExplanations: ['This may be intentional if Memory is designed as a low-stakes matching activity rather than an assessment mode.'],
-      evidence: [evidence('js/ui.js', ui, /function memory\(\)/, 'Memory handler begins here.'), evidence('js/ui.js', ui, /S\.mist\+\+/, 'Wrong pairs only increment S.mist.'), evidence('js/ui.js', ui, /E\.grade\(\[c1\.i\],true\)/, 'Correct pairs are graded positively.')],
+      evidence: [evidence('js/ui.js', ui, /function memory\(\)/, 'Memory handler begins here.'), evidence('js/ui.js', ui, /lock=true;S\.mist\+\+/, 'Wrong pairs only increment S.mist.'), evidence('js/ui.js', ui, /E\.grade\(\[c1\.i\],true\)/, 'Correct pairs are graded positively.')],
       confidence: 'high',
       recommendation: 'Decide explicitly whether failed matches should affect item mastery. If yes, identify both involved items and define whether one or both should receive a negative grade before changing code.'
     });
@@ -91,7 +91,7 @@ async function main() {
       summary: 'The engine records response time using module-level t0 and curMode, which are refreshed by makeQ. Memory grades matches directly without calling makeQ, so the previous question mode and timestamp can remain active.',
       impact: 'If the previous generated question was quick or combat, a Memory match can update r.t using elapsed time since that earlier question; the value is capped at 15 seconds. This can contaminate the response-time signal used by adaptive selection.',
       alternativeExplanations: ['A future caller may reset the engine timing state before entering Memory, but no such reset is visible in the inspected UI path.'],
-      evidence: [evidence('js/engine.js', engine, /let t0=0,curMode=''/, 'Timing state is module-scoped.'), evidence('js/engine.js', engine, /curMode=q\.mode;t0=Date\.now\(\)/, 'makeQ is the visible timing reset.'), evidence('js/engine.js', engine, /const td=today\(\),ms=Math\.min\(15000,Date\.now\(\)-t0\)/, 'grade computes elapsed time from the shared timestamp.'), evidence('js/ui.js', memory, /E\.grade\(\[c1\.i\],true\)/, 'Memory grades directly without makeQ.')],
+      evidence: [evidence('js/engine.js', engine, /let t0=0,curMode=''/, 'Timing state is module-scoped.'), evidence('js/engine.js', engine, /curMode=q\.mode;t0=Date\.now\(\)/, 'makeQ is the visible timing reset.'), evidence('js/engine.js', engine, /const td=today\(\),ms=Math\.min\(15000,Date\.now\(\)-t0\)/, 'grade computes elapsed time from the shared timestamp.'), evidence('js/ui.js', ui, /E\.grade\(\[c1\.i\],true\)/, 'Memory grades directly without makeQ.')],
       confidence: 'high',
       recommendation: 'Separate timed-question measurement from generic grading, or explicitly disable timing updates for Memory. Validate with a deterministic test before changing the engine.'
     });
