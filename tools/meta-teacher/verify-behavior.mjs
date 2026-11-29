@@ -48,7 +48,7 @@ async function main() {
   const engineSource = await readFile(ENGINE_PATH, 'utf8');
   const uiSource = await readFile(UI_PATH, 'utf8');
   const memorySource = section(uiSource, 'function memory(){', '\nfunction end(){');
-  assert(memorySource.endsWith('}'), 'No se pudo aislar la función memory() completa.');
+  assert(memorySource.trimEnd().endsWith('}'), 'No se pudo aislar la función memory() completa.');
   const survivalClaim = /mide cuánto retenés/.test(uiSource);
   const survivalQuickRoute = /S\.mode==='survival'\?'quick'/.test(uiSource);
   const survivalCountdown = /function tick\(\)[\s\S]*?answer\(false,\{\}\)/.test(uiSource);
