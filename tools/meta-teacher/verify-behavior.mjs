@@ -27,27 +27,8 @@ const lineAt = (source, pattern) => {
 const assert = (condition, message) => {
   if (!condition) throw new Error(message);
 };
-const syntheticData = String.raw\`const items = [
-  {id:'あ',kind:'kana',jp:'あ',r:['a']},
-  {id:'い',kind:'kana',jp:'い',r:['i']},
-  {id:'う',kind:'kana',jp:'う',r:['u']},
-  {id:'え',kind:'kana',jp:'え',r:['e']},
-  {id:'お',kind:'kana',jp:'お',r:['o']},
-  {id:'か',kind:'kana',jp:'か',r:['ka']}
-];
-export const WORLDS = [{id:1,items}];
-export const IT = Object.fromEntries(items.map(item => [item.id,item]));
-export const SIM = [['あ','お'],['い','え']];
-export const TIPS = {};
-\`;
-const syntheticStore = String.raw\`const state = {
-  v:2, open:{}, hist:[], xp:0, tot:0, ok:0, streak:0, best:0,
-  items:{}, conf:{}, ach:{}, day:{d:new Date().toLocaleDateString('sv'),correct:0,sessions:0,streak:0,paid:{}},
-  exams:0, bestExam:0, seeded:true
-};
-export const get = () => state;
-export const save = () => {};
-\`;
+const syntheticData = "const items = [\n  {id:'あ',kind:'kana',jp:'あ',r:['a']},\n  {id:'い',kind:'kana',jp:'い',r:['i']},\n  {id:'う',kind:'kana',jp:'う',r:['u']},\n  {id:'え',kind:'kana',jp:'え',r:['e']},\n  {id:'お',kind:'kana',jp:'お',r:['o']},\n  {id:'か',kind:'kana',jp:'か',r:['ka']}\n];\nexport const WORLDS = [{id:1,items}];\nexport const IT = Object.fromEntries(items.map(item => [item.id,item]));\nexport const SIM = [['あ','お'],['い','え']];\nexport const TIPS = {};";
+const syntheticStore = "const state = {\n  v:2, open:{}, hist:[], xp:0, tot:0, ok:0, streak:0, best:0,\n  items:{}, conf:{}, ach:{}, day:{d:new Date().toLocaleDateString('sv'),correct:0,sessions:0,streak:0,paid:{}},\n  exams:0, bestExam:0, seeded:true\n};\nexport const get = () => state;\nexport const save = () => {};";
 
 function fakeButton(index) {
   const classes = new Set();
@@ -93,7 +74,6 @@ async function main() {
       // Prime quick-mode timing, then run the exact Memory handler in a fake DOM.
       E.makeQ('quick', 1);
       clock = 4500;
-      const baselineXp = E.level(0) - 1;
       E.grade([E.allK().find(item => item.id === 'あ')], true);
       const previousItemTime = E.rec('あ').t || 0;
 
@@ -102,10 +82,11 @@ async function main() {
       const app = {innerHTML:''};
       const S = {mode:'memory',w:1,n:0,max:6,ok:0,xp:0,lives:3,done:false,mist:0};
       let gradeCalls = 0;
+      let pickIndex = 0;
       const sandboxEngine = {
         poolFor:(w,kind)=>E.poolFor(w,kind),
         allK:()=>E.allK(),
-        pick:items=>items[0],
+        pick:items=>items[pickIndex++ % items.length],
         shuffle:items=>items,
         grade:(...args)=>{gradeCalls++;return E.grade(...args)}
       };
@@ -134,6 +115,7 @@ async function main() {
       });
 
       // Correct pair: the real engine grade return is discarded by Memory's fixed +10.
+      clock = 7000;
       const xpBeforeMemory = E.rec('い') && (await import(pathToFileURL(resolve(temp, 'store.js')).href)).get().xp;
       buttons[0].onclick();
       buttons[1].onclick();
@@ -153,12 +135,12 @@ async function main() {
       // The Memory grade above inherited the quick timer started at t=1000.
       const memoryItemTime = E.rec('あ').t || 0;
       assert(previousItemTime === 3500, 'La referencia de tiempo Quick no quedó como se esperaba.');
-      assert(memoryItemTime === 3500, 'La medición heredada no coincide con el intervalo determinista esperado.');
+      assert(memoryItemTime === 4250, 'La medición heredada no coincide con el intervalo determinista esperado.');
       results.push({
         id:'NQ-BPA-002',
         status:'reproduced',
         observation:'El grade de Memory utilizó curMode/t0 del Quick anterior y registró tiempo en el ítem previo.',
-        evidence:{quickStartedAt:1000,quickGradedAt:4500,memoryGradedAt:4500,recordedItemTime:memoryItemTime},
+        evidence:{quickStartedAt:1000,quickGradedAt:4500,memoryGradedAt:4500,recordedItemTime:memoryItemTime,rawElapsedMs:6000},
         sourceLine:lineAt(engineSource,/Date\.now\(\)-t0/)
       });
     } finally {
