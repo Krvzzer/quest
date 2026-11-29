@@ -150,7 +150,8 @@ async function main() {
   const outIndex = process.argv.indexOf('--out');
   if (outIndex !== -1) {
     const outputPath = resolve(ROOT, process.argv[outIndex + 1] || '');
-    const outputRelative = relative(ROOT, outputPath);\n    if (!outputRelative || outputRelative.startsWith('..') || isAbsolute(outputRelative)) {
+    const outputRelative = relative(ROOT, outputPath);
+    if (!outputRelative || outputRelative.startsWith('..') || isAbsolute(outputRelative)) {
       throw new Error('--out debe apuntar a un archivo dentro del repositorio.');
     }
     await mkdir(dirname(outputPath), { recursive: true });
