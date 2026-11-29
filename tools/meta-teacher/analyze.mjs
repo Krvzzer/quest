@@ -137,7 +137,11 @@ async function main() {
     ...callsites(main, '\\bnavigator\\.serviceWorker\\.register\\s*\\(', 'serviceWorker.register')
   ].sort((a, b) => a.line - b.line);
 
-  const dispatchBlock = /\(\{\s*([\s\S]*?)\}\[a\]\|\|/.exec(ui)?.[1] || '';\n  const uiActions = unique([...dispatchBlock.matchAll(/^\s*([A-Za-z_$][\w$]*):/gm)]\n    .map(match => match[1]));\n\n  const modeUsage = {
+  const dispatchBlock = /\(\{\s*([\s\S]*?)\}\[a\]\|\|/.exec(ui)?.[1] || '';
+  const uiActions = unique([...dispatchBlock.matchAll(/^\s*([A-Za-z_$][\w$]*):/gm)]
+    .map(match => match[1]));
+
+  const modeUsage = {
     generatedByEngine: ['mix', 'quick', 'read', 'combat', 'build'],
     referencedInUi: unique([...ui.matchAll(/(?:mode\s*===\s*|\[['"])(mix|quick|read|combat|build|survival|memory|exam)(?:['"]\])?/g)].map(match => match[1])),
     note: 'La presencia de un nombre no demuestra por sí sola que todo el modo sea ejecutable en todos los mundos.'
