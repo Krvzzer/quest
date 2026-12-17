@@ -1,0 +1,41 @@
+:root {
+  font-family: Inter, "Noto Sans JP", "Yu Gothic", sans-serif;
+  color: #f5ecda;
+  background: #10172b;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  --night: #10172b;
+  --ink: #1d2945;
+  --washi: #f5ecda;
+  --sakura: #eba7ba;
+  --muted: #9ba5b9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(48, 60, 91, 0.28), transparent 38%),
+    var(--night);
+}
+
+button {
+  font-family: inherit;
+}
+
+::selection {
+  color: var(--night);
+  background: var(--sakura);
+}
