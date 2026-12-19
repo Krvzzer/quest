@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { useEffect, useState } from "react";
 import { BookOpen, Books, CaretDoubleLeft, CaretDoubleRight, ChartBar, House, List, X } from "@phosphor-icons/react";
 
@@ -51,7 +52,7 @@ export function Sidebar({ activeSection, onNavigate, collapsed, onToggleCollapse
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [mobileOpen]);
 
-  const goHome = (event: React.MouseEvent<HTMLAnchorElement>) => {
+  const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     onNavigate("home");
     setMobileOpen(false);
