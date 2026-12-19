@@ -12,7 +12,7 @@ export function SectionPage({ section, snapshot, engine }: {
         <h2 className="mt-2 text-lg font-semibold">{world.title}</h2><p className="mt-1 min-h-10 text-sm text-[#C0CCE0]">{world.description}</p>
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full rounded-full bg-[#EDA9C1]" style={{width:`${world.completionPercent}%`}} /></div>
         <div className="mt-2 text-right text-xs text-[#C0CCE0]">{world.completionPercent}% dominado</div>
-        <button disabled={world.locked} onClick={() => engine.startTraining()} className="mt-4 w-full rounded-md bg-[#EDA9C1] px-3 py-2 text-sm font-semibold text-[#172039] disabled:cursor-not-allowed disabled:opacity-40">Practicar mundo</button>
+        <button disabled={world.locked} onClick={() => engine.startTraining(Number(world.id))} className="mt-4 w-full rounded-md bg-[#EDA9C1] px-3 py-2 text-sm font-semibold text-[#172039] disabled:cursor-not-allowed disabled:opacity-40">Practicar mundo</button>
       </article>)}
     </div>
   </section>;
