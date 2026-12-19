@@ -1,3 +1,4 @@
+import type { ChangeEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import type { DashboardSnapshot } from "../engine/adapter";
 
@@ -55,7 +56,7 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
     context.drawImage(image, region.x, region.y, region.size, region.size, 0, 0, canvas.width, canvas.height);
   }, [loadedPhoto, cropZoom, cropX, cropY]);
 
-  const choosePhoto = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const choosePhoto = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
     if (!file) return;
