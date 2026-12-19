@@ -8,7 +8,7 @@ const panel = "rounded-lg border border-[#30415F] bg-[#17243C]";
 
 const curiosities = [
   { question: "¿Sabías que...へ?", detail: "Cuando へ se usa como partícula de dirección, se pronuncia “e” en lugar de “he”.", japanese: "æ—¥æœ¬ã¸è¡Œãã¾す。", kana: "ã«ã»ã‚“ã¸ã„ãます。", translation: "Voy a Japón.", category: "Partículas" },
-  { question: "¿Sabías que...は?", detail: "La partícula は marca el tema de una oración y se pronuncia “wa”.", japanese: "æ—¥æœ¬ã¯å³¶å›½ã§す。", kana: "ã«ã»ã‚“ã¯ã—ã¾ぐにです。", translation: "Japón es un país insular.", category: "Partículas" },
+  { question: "¿Sabías que...は?", detail: "La partícula は marca el tema de una oración y se pronuncia “wa”.", japanese: "日本は島国です。", kana: "にほんはしまぐにです。", translation: "Japón es un país insular.", category: "Partículas" },
 ];
 
 function ProgressBar({ value }: { value: number }) {
@@ -67,7 +67,7 @@ function DailyProgress({ snapshot, engine }: { snapshot: DashboardSnapshot; engi
       <div className="mt-3 space-y-2 font-['Noto_Sans_JP',sans-serif] text-[11px] font-medium">
         <button type="button" onClick={() => engine.startPractice("exam")} className="w-full rounded-md bg-[#EDA9C1] px-2 py-2 text-center leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">ã•ã„ã—ã‚…ã†ã—けん · Examen (20)</button>
         <button type="button" onClick={() => engine.startPractice("survival")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">さばいばる · Supervivencia</button>
-        <button type="button" onClick={() => engine.startPractice("review")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">ãã‚‡ã†ã®ãµãしゅう · Repasar</button>
+        <button type="button" onClick={() => engine.startPractice("review")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">きょうのふくしゅう · Repasar</button>
       </div>
     </div>
   </aside>;
