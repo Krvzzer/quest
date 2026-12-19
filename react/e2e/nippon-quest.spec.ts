@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test'
+
+async function openSection(page: import('@playwright/test').Page, isMobile: boolean, label: string) {
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Abrir menú de navegación' }).click()
+  }
+  await page.getByRole('button', { name: label, exact: true }).click()
+}
+
+test('dashboard navigation, library search, and progress page work', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
+
+  await openSection(page, isMobile, 'Aprender')
+  await expect(page.getByRole('heading', { name: 'Aprender' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Practicar mundo' }).first()).toBeEnabled()
+
+  await openSection(page, isMobile, 'Biblioteca')
+  await expect(page.getByRole('heading', { name: 'Biblioteca' })).toBeVisible()
+  const search = page.getByRole('textbox', { name: 'Buscar en la biblioteca' })
+  await search.fill('nq-e2e-no-match-48291')
+  await expect(page.getByText('No encontré coincidencias.')).toBeVisible()
+  await search.fill('')
+
+  await openSection(page, isMobile, 'Progreso')
+  await expect(page.getByRole('heading', { name: 'Progreso' })).toBeVisible()
+  await expect(page.getByText('Datos guardados por el motor de Nippon Quest.')).toBeVisible()
+})
+
+test('a training session shows answer feedback, finishes, and returns to the dashboard', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
+
+  await openSection(page, isMobile, 'Aprender')
+  await page.getByRole('button', { name: 'Practicar mundo' }).first().click()
+  await expect(page.getByRole('heading', { name: 'Práctica japonesa' })).toBeVisible()
+
+  const answerInput = page.getByPlaceholder('Escribí tu respuesta')
+  const buildReset = page.getByRole('button', { name: 'Borrar', exact: true })
+  if (await answerInput.isVisible().catch(() => false)) {
+    await answerInput.fill('respuesta-de-prueba')
+    await page.getByRole('button', { name: 'Comprobar', exact: true }).click()
+  } else if (await buildReset.isVisible().catch(() => false)) {
+    await page.locator('article').last().getByRole('button').first().click()
+    await page.getByRole('button', { name: 'Comprobar', exact: true }).click()
+  } else {
+    await page.locator('article').last().getByRole('button').first().click()
+  }
+
+  await expect(page.getByText(/¡Correcto!|No exactamente\./)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Terminar', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible()
+  await page.getByRole('button', { name: 'Volver al inicio' }).click()
+  await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
+})

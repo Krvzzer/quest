@@ -1,0 +1,98 @@
+// These are the existing Nippon Quest domain modules. React consumes them through this adapter.
+// @ts-ignore -- shared JavaScript engine, intentionally not rewritten in TypeScript
+import * as Engine from "../../../js/engine.js";
+// @ts-ignore -- shared JavaScript curriculum data
+import { WORLDS } from "../../../js/data.js";
+// @ts-ignore -- shared local persistence
+import { load, get } from "../../../js/store.js";
+
+export interface LearningWorldProgress {
+  id: string; index: string; title: string; description: string;
+  completionPercent: number; artworkUrl: string; artworkWidth: number; artworkHeight: number; locked: boolean;
+}
+export interface DailyGoalProgress { id: string; label: string; current: number; target: number; }
+export interface RecentActivity { id: string; title: string; detail: string; meta: string; symbol: string; }
+export interface LibraryEntry { id: string; world: string; japanese: string; reading: string; meaning: string; kind: string; note: string; }
+export interface DashboardSnapshot {
+  rankLabel: string; experiencePoints: number; nextRankProgress: number; currentStreak: number;
+  recommendation: { prompt: string; actionLabel: string; reviewCount: number };
+  worlds: LearningWorldProgress[]; dailyGoals: DailyGoalProgress[]; recentActivity: RecentActivity[]; libraryEntries: LibraryEntry[];
+  totalAnswers: number; correctAnswers: number; bestStreak: number; completedSessions: number;
+}
+export interface EngineQuestion {
+  mode: string; it: any; its?: any[]; big?: string; sub?: string;
+  opts?: { label: string; id?: string; ok: boolean }[]; ans?: string[]; shuf?: string[];
+}
+export interface NipponQuestEngineAdapter {
+  getDashboardSnapshot(): Promise<DashboardSnapshot>;
+  getDashboardSnapshotSync(): DashboardSnapshot;
+  startTraining(world?: number): void;
+  startPractice(mode: "exam" | "survival" | "review"): void;
+  makeQuestion(mode: string, world?: number | "all"): EngineQuestion;
+  gradeQuestion(question: EngineQuestion, correct: boolean, pickedId?: string): number;
+  explainQuestion(question: EngineQuestion, pickedId?: string): string;
+  finishSession(session: { mode: string; n: number; ok: number }): { msgs: string[]; pct: number | null };
+}
+
+let initialized = false;
+function initialize() {
+  if (initialized || typeof window === "undefined") return;
+  load();
+  Engine.seed();
+  initialized = true;
+}
+const modeLabel: Record<string, string> = { mix: "Entrenamiento", quick: "Rápido", read: "Lectura", build: "Construcción", combat: "Combate", exam: "Examen", survival: "Supervivencia", review: "Repaso" };
+
+export function getSnapshot(): DashboardSnapshot {
+  initialize();
+  const state = get();
+  const daily = Engine.day();
+  const dueCount = Engine.due().length;
+  return {
+    rankLabel: `だんい ${Engine.level(state.xp)}`,
+    experiencePoints: state.xp,
+    nextRankProgress: Math.max(0, Math.min(100, Math.round(Engine.xpIn(state.xp) * 100))),
+    currentStreak: state.streak,
+    recommendation: { prompt: Engine.advice(), actionLabel: "Entrenar", reviewCount: dueCount },
+    worlds: WORLDS.map((world: any) => ({
+      id: String(world.id), index: String(world.id).padStart(2, "0"), title: world.n, description: world.d,
+      completionPercent: Math.round(Engine.frac(world) * 100), artworkUrl: "", artworkWidth: 0, artworkHeight: 0,
+      locked: !Engine.unlocked(world),
+    })),
+    dailyGoals: Engine.MISSIONS.map((mission: any) => ({
+      id: mission.k, label: mission.t, current: Math.min(daily[mission.k] ?? 0, mission.n), target: mission.n,
+    })),
+    totalAnswers: state.tot ?? 0,
+    correctAnswers: state.ok ?? 0,
+    bestStreak: state.best ?? 0,
+    completedSessions: (state.hist ?? []).length,
+    libraryEntries: WORLDS.flatMap((world: any) => world.items.map((item: any) => ({
+      id: item.id, world: world.n, japanese: item.jp, reading: item.r?.[0] ?? "",
+      meaning: item.es ?? item.note ?? "", kind: item.kind, note: item.note ?? "",
+    }))),
+    recentActivity: (state.hist ?? []).slice(-3).reverse().map((item: any, index: number) => ({
+      id: `${item.d}-${item.m}-${index}`,
+      title: modeLabel[item.m] ?? "Práctica completada",
+      detail: `${item.ok} de ${item.n} respuestas correctas`,
+      meta: `+ sesión registrada`,
+      symbol: "文",
+    })),
+  };
+}
+
+export function createNipponQuestAdapter(): NipponQuestEngineAdapter {
+  initialize();
+  return {
+    getDashboardSnapshot: async () => getSnapshot(),
+    getDashboardSnapshotSync: () => getSnapshot(),
+    startTraining: (world) => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode: "mix", world: world ?? "all" } })),
+    startPractice: (mode) => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode } })),
+    makeQuestion: (mode, world = "all") => Engine.makeQ(mode, world),
+    gradeQuestion: (question, correct, pickedId) => {
+      const conf = !correct && pickedId && question.it?.id ? `${question.it.id}>${pickedId}` : null;
+      return Engine.grade(question.its?.length ? question.its : [question.it], correct, conf);
+    },
+    explainQuestion: (question, pickedId) => Engine.explain(question, pickedId),
+    finishSession: (session) => Engine.endSession(session),
+  };
+}
