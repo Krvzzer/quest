@@ -34,11 +34,11 @@ function LearningArtwork({ kind }: { kind: string }) {
   }
   return <div className="relative flex h-[34px] items-center justify-center">
     <span className="-rotate-[5deg] border border-[#C6BA9D] bg-[#EDE1C4] px-3 py-0.5 text-[27px] font-semibold leading-none text-[#34435B] shadow-sm">木</span>
-    <span className="ml-[-4px] mt-3 rotate-[5deg] border border-[#C6BA9D] bg-[#F6EBD0] px-2 py-0.5 text-[20px] font-medium leading-none text-[#34435B] shadow-sm">èŠ±</span>
+    <span className="ml-[-4px] mt-3 rotate-[5deg] border border-[#C6BA9D] bg-[#F6EBD0] px-2 py-0.5 text-[20px] font-medium leading-none text-[#34435B] shadow-sm">花</span>
   </div>;
 }
 
-function DailyProgress({ snapshot, engine, onNotice }: { snapshot: DashboardSnapshot; engine: NipponQuestEngineAdapter; onNotice: (message: string) => void }) {
+function DailyProgress({ snapshot, engine }: { snapshot: DashboardSnapshot; engine: NipponQuestEngineAdapter }) {
   const goals = snapshot.dailyGoals.map((goal) => ({ title: goal.label, current: goal.current, total: goal.target }));
 
   return <aside className={`${panel} p-4`}>
@@ -132,7 +132,7 @@ export function HomePage({ engine, snapshot, notice, onNotice }: { engine: Nippo
 
         <section className={`${panel} p-3`}>
           <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[13px] font-semibold">♧ ¿Sabías que...? — æ—¥æœ¬èªžã®è±†çŸ¥è­˜</h2>
+            <h2 className="text-[13px] font-semibold">♧ ¿Sabías que...? — æ—¥æœ¬èªžã®è±†çŸ¥識</h2>
             <span className="rounded bg-[#263956] px-2 py-1 text-[9px] text-[#D2DCEC]">Curiosidad · Partículas</span>
           </header>
           <p className="text-[13px] font-semibold leading-5">{curiosity.question}</p>
@@ -147,6 +147,6 @@ export function HomePage({ engine, snapshot, notice, onNotice }: { engine: Nippo
       </div>
       {notice && <p role="status" aria-live="polite" className="rounded-md border border-[#344967] bg-[#22334E] px-3 py-2 text-xs leading-5 text-[#D7E0EF]">{notice}</p>}
     </div>
-    <div><DailyProgress snapshot={snapshot} engine={engine} onNotice={onNotice} /></div>
+    <div><DailyProgress snapshot={snapshot} engine={engine} /></div>
   </div>;
 }
