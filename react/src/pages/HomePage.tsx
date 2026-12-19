@@ -7,8 +7,8 @@ const panel = "rounded-lg border border-[#30415F] bg-[#17243C]";
 
 
 const curiosities = [
-  { question: "¿Sabías que...へ?", detail: "Cuando へ se usa como partícula de dirección, se pronuncia â€œeâ€ en lugar de â€œheâ€.", japanese: "æ—¥æœ¬ã¸è¡Œãã¾ã™ã€‚", kana: "ã«ã»ã‚“ã¸ã„ãã¾ã™ã€‚", translation: "Voy a Japón.", category: "Partículas" },
-  { question: "¿Sabías que...は?", detail: "La partícula は marca el tema de una oración y se pronuncia â€œwaâ€.", japanese: "æ—¥æœ¬ã¯å³¶å›½ã§ã™ã€‚", kana: "ã«ã»ã‚“ã¯ã—ã¾ãã«ã§ã™ã€‚", translation: "Japón es un país insular.", category: "Partículas" },
+  { question: "¿Sabías que...へ?", detail: "Cuando へ se usa como partícula de dirección, se pronuncia “e” en lugar de “he”.", japanese: "æ—¥æœ¬ã¸è¡Œãã¾す。", kana: "ã«ã»ã‚“ã¸ã„ãます。", translation: "Voy a Japón.", category: "Partículas" },
+  { question: "¿Sabías que...は?", detail: "La partícula は marca el tema de una oración y se pronuncia “wa”.", japanese: "æ—¥æœ¬ã¯å³¶å›½ã§す。", kana: "ã«ã»ã‚“ã¯ã—ã¾ぐにです。", translation: "Japón es un país insular.", category: "Partículas" },
 ];
 
 function ProgressBar({ value }: { value: number }) {
@@ -18,22 +18,22 @@ function ProgressBar({ value }: { value: number }) {
 function LearningArtwork({ kind }: { kind: string }) {
   if (kind === "book") {
     return <div className="relative flex h-[34px] items-center justify-center">
-      <span className="absolute left-[17%] top-1 -rotate-[8deg] rounded-sm border border-[#D4C8A7] bg-[#F2E6C7] px-2 py-1 text-base font-bold text-[#263653] shadow">çŒ«</span>
+      <span className="absolute left-[17%] top-1 -rotate-[8deg] rounded-sm border border-[#D4C8A7] bg-[#F2E6C7] px-2 py-1 text-base font-bold text-[#263653] shadow">猫</span>
       <span className="absolute right-[15%] top-2 rotate-[8deg] rounded-sm border border-[#D4C8A7] bg-[#E9DAB5] px-2 py-1 text-sm font-semibold text-[#263653] shadow">水</span>
-      <span className="z-10 rounded-sm border border-[#D7C9AA] bg-[#FBF1D8] px-3 py-1 text-[13px] font-medium text-[#273752] shadow-sm">ã­ã“ · ã¿ãš</span>
+      <span className="z-10 rounded-sm border border-[#D7C9AA] bg-[#FBF1D8] px-3 py-1 text-[13px] font-medium text-[#273752] shadow-sm">ねこ · みず</span>
     </div>;
   }
   if (kind === "grammar") {
     return <div className="flex h-[34px] items-center justify-center gap-1.5 overflow-hidden">
       <span className="rounded border border-[#9BB2BD] bg-[#DDE8E8] px-1.5 py-1 text-[10px] font-bold text-[#293D52]">私</span>
       <span className="rounded border border-[#B6A5A1] bg-[#F0E1D9] px-1.5 py-1 text-[10px] font-bold text-[#61474A]">は</span>
-      <span className="rounded border border-[#9BB2BD] bg-[#DDE8E8] px-1.5 py-1 text-[10px] font-bold text-[#293D52]">æ—¥æœ¬èªž</span>
-      <span className="rounded border border-[#B6A5A1] bg-[#F0E1D9] px-1.5 py-1 text-[10px] font-bold text-[#61474A]">ã‚’</span>
+      <span className="rounded border border-[#9BB2BD] bg-[#DDE8E8] px-1.5 py-1 text-[10px] font-bold text-[#293D52]">日本語</span>
+      <span className="rounded border border-[#B6A5A1] bg-[#F0E1D9] px-1.5 py-1 text-[10px] font-bold text-[#61474A]">を</span>
       <span className="rounded border border-[#9BB2BD] bg-[#DDE8E8] px-1.5 py-1 text-[10px] font-bold text-[#293D52]">å‹‰強</span>
     </div>;
   }
   return <div className="relative flex h-[34px] items-center justify-center">
-    <span className="-rotate-[5deg] border border-[#C6BA9D] bg-[#EDE1C4] px-3 py-0.5 text-[27px] font-semibold leading-none text-[#34435B] shadow-sm">æœ¨</span>
+    <span className="-rotate-[5deg] border border-[#C6BA9D] bg-[#EDE1C4] px-3 py-0.5 text-[27px] font-semibold leading-none text-[#34435B] shadow-sm">木</span>
     <span className="ml-[-4px] mt-3 rotate-[5deg] border border-[#C6BA9D] bg-[#F6EBD0] px-2 py-0.5 text-[20px] font-medium leading-none text-[#34435B] shadow-sm">èŠ±</span>
   </div>;
 }
@@ -55,7 +55,7 @@ function DailyProgress({ snapshot, engine, onNotice }: { snapshot: DashboardSnap
         const complete = goal.current === goal.total;
         const percent = (goal.current / goal.total) * 100;
         return <div key={goal.title} className="flex items-center gap-2">
-          {complete ? <span aria-label="Completado" className="grid size-3.5 shrink-0 place-items-center rounded-[3px] bg-[#EDA9C1] text-[10px] font-bold text-[#15223A]">âœ“</span> : <span aria-hidden="true" className="size-3.5 shrink-0 rounded-full border border-[#D894B1]" />}
+          {complete ? <span aria-label="Completado" className="grid size-3.5 shrink-0 place-items-center rounded-[3px] bg-[#EDA9C1] text-[10px] font-bold text-[#15223A]">✓</span> : <span aria-hidden="true" className="size-3.5 shrink-0 rounded-full border border-[#D894B1]" />}
           <span className={`min-w-0 flex-1 truncate text-[12px] leading-4 ${complete ? "text-[#E4EAF3]" : "text-[#F0F3F8]"}`}>{goal.title}</span>
           <span className="shrink-0 text-[11px] text-[#C0CCE0]">{goal.current}/{goal.total}</span>
           <span className="sr-only">{percent}% completado</span>
@@ -65,9 +65,9 @@ function DailyProgress({ snapshot, engine, onNotice }: { snapshot: DashboardSnap
     <div className="mt-5 border-t border-[#2C3C58] pt-4">
       <h3 className="text-[13px] font-semibold">Práctica especial</h3>
       <div className="mt-3 space-y-2 font-['Noto_Sans_JP',sans-serif] text-[11px] font-medium">
-        <button type="button" onClick={() => engine.startPractice("exam")} className="w-full rounded-md bg-[#EDA9C1] px-2 py-2 text-center leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">ã•ã„ã—ã‚…ã†ã—ã‘ã‚“ · Examen (20)</button>
-        <button type="button" onClick={() => engine.startPractice("survival")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">ã•ã°ã„ã°ã‚‹ · Supervivencia</button>
-        <button type="button" onClick={() => engine.startPractice("review")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">ãã‚‡ã†ã®ãµãã—ã‚…ã† · Repasar</button>
+        <button type="button" onClick={() => engine.startPractice("exam")} className="w-full rounded-md bg-[#EDA9C1] px-2 py-2 text-center leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">ã•ã„ã—ã‚…ã†ã—けん · Examen (20)</button>
+        <button type="button" onClick={() => engine.startPractice("survival")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">さばいばる · Supervivencia</button>
+        <button type="button" onClick={() => engine.startPractice("review")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">ãã‚‡ã†ã®ãµãしゅう · Repasar</button>
       </div>
     </div>
   </aside>;
@@ -85,10 +85,10 @@ export function HomePage({ engine, snapshot, notice, onNotice }: { engine: Nippo
       <section className={`${panel} !bg-[#131A2A] relative flex min-h-[140px] items-center overflow-hidden px-4 py-5 sm:px-5`}>
         <div className="relative z-10 min-w-0 flex-1 pr-[180px] sm:pr-3">
           <h1 className="text-xl font-bold leading-6 text-[#F4E3C4]">¡Bienvenido de nuevo!</h1>
-          <p className="mt-1.5 font-['Noto_Sans_JP',sans-serif] text-xs leading-5 text-[#D2DCEC]">ä»Šæ—¥ã‚‚é ‘å¼µã‚Šã¾ã—ã‚‡ã†ï¼</p>
-          <p className="mt-3 max-w-[440px] text-[13px] leading-[19px] text-[#E2E8F1]">Te cuesta distinguir la ã‚† y ã‚’. Preparé una práctica para reforzarlos.</p>
+          <p className="mt-1.5 font-['Noto_Sans_JP',sans-serif] text-xs leading-5 text-[#D2DCEC]">ä»Šæ—¥ã‚‚é ‘å¼µã‚Šã¾しょう！</p>
+          <p className="mt-3 max-w-[440px] text-[13px] leading-[19px] text-[#E2E8F1]">Te cuesta distinguir la ゆ y を. Preparé una práctica para reforzarlos.</p>
           <div className="mt-3 flex flex-wrap items-center gap-2.5">
-            <button type="button" onClick={() => engine.startTraining()} className="rounded-md bg-[#EDA9C1] px-4 py-[5px] text-xs font-bold leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">Entrenar â†—</button>
+            <button type="button" onClick={() => engine.startTraining()} className="rounded-md bg-[#EDA9C1] px-4 py-[5px] text-xs font-bold leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">Entrenar ↗</button>
           </div>
         </div>
         <img src={kuru} alt="Kuru estudia japonés en su escritorio" className="absolute bottom-0 right-0 mr-5 mb-[-18px] h-[90px] min-h-0 w-[160px] max-w-[209%] object-contain px-0 pb-0 sm:relative sm:ml-[-12px] sm:h-[144px] sm:w-[256px] sm:self-end" />
@@ -103,7 +103,7 @@ export function HomePage({ engine, snapshot, notice, onNotice }: { engine: Nippo
         </article>)}
         <article className={`${panel} flex min-h-[176px] min-w-0 flex-col p-3`}>
           <div className="flex h-11 items-center justify-center overflow-visible rounded-md bg-[#142139]/70">
-            <span className="-rotate-[7deg] rounded-sm border border-[#D2C3A5] bg-[#F2E6C7] px-2.5 py-1.5 text-base font-bold text-[#283A54] shadow">å¾©ç¿’</span>
+            <span className="-rotate-[7deg] rounded-sm border border-[#D2C3A5] bg-[#F2E6C7] px-2.5 py-1.5 text-base font-bold text-[#283A54] shadow">復習</span>
             <span className="ml-[-3px] mt-3 rotate-[6deg] rounded-sm border border-[#D2C3A5] bg-[#E9DAB5] px-2 py-1 text-sm font-medium text-[#283A54] shadow">{snapshot.recommendation.reviewCount}</span>
           </div>
           <h2 className="mt-2.5 text-[14px] font-semibold leading-[18px]">Repaso</h2>
@@ -115,7 +115,7 @@ export function HomePage({ engine, snapshot, notice, onNotice }: { engine: Nippo
       <div className="grid gap-3 md:grid-cols-2">
         <section className={`${panel} p-3`}>
           <header className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-[13px] font-semibold">â—· Actividad reciente</h2>
+            <h2 className="text-[13px] font-semibold">◷ Actividad reciente</h2>
             <button type="button" disabled aria-label="Ver historial completo: próximamente" title="El historial completo aún no está disponible" className="cursor-not-allowed text-left text-[10px] text-[#8F9DB4]">Historial próximamente</button>
           </header>
           <div className="space-y-2.5">
@@ -132,7 +132,7 @@ export function HomePage({ engine, snapshot, notice, onNotice }: { engine: Nippo
 
         <section className={`${panel} p-3`}>
           <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[13px] font-semibold">â™§ ¿Sabías que...? â€” æ—¥æœ¬èªžã®è±†çŸ¥è­˜</h2>
+            <h2 className="text-[13px] font-semibold">♧ ¿Sabías que...? — æ—¥æœ¬èªžã®è±†çŸ¥è­˜</h2>
             <span className="rounded bg-[#263956] px-2 py-1 text-[9px] text-[#D2DCEC]">Curiosidad · Partículas</span>
           </header>
           <p className="text-[13px] font-semibold leading-5">{curiosity.question}</p>
@@ -142,7 +142,7 @@ export function HomePage({ engine, snapshot, notice, onNotice }: { engine: Nippo
             <p className="mt-1 font-['Noto_Sans_JP',sans-serif] text-[12px] text-[#C0CCE0]">{curiosity.kana}</p>
             <p className="mt-2 text-[12px] text-[#D2DCEC]">{curiosity.translation}</p>
           </div>
-          <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-[#C0CCE0]"><button type="button" onClick={() => setCuriosityIndex((index) => (index + 1) % curiosities.length)} className="rounded px-1.5 py-1 text-left hover:bg-[#263956] hover:text-[#F7F1F5] focus-visible:outline-2 focus-visible:outline-[#EDA9C1]">Otra curiosidad â†»</button><span>Categoría: {curiosity.category}</span></div>
+          <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-[#C0CCE0]"><button type="button" onClick={() => setCuriosityIndex((index) => (index + 1) % curiosities.length)} className="rounded px-1.5 py-1 text-left hover:bg-[#263956] hover:text-[#F7F1F5] focus-visible:outline-2 focus-visible:outline-[#EDA9C1]">Otra curiosidad ↻</button><span>Categoría: {curiosity.category}</span></div>
         </section>
       </div>
       {notice && <p role="status" aria-live="polite" className="rounded-md border border-[#344967] bg-[#22334E] px-3 py-2 text-xs leading-5 text-[#D7E0EF]">{notice}</p>}
