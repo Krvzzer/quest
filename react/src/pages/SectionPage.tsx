@@ -1,8 +1,8 @@
 import type { DashboardSnapshot, NipponQuestEngineAdapter } from "../engine/adapter";
 import type { AppSection } from "../components/Sidebar";
 
-export function SectionPage({ section, snapshot, engine, onRefresh }: {
-  section: AppSection; snapshot: DashboardSnapshot; engine: NipponQuestEngineAdapter; onRefresh: () => void;
+export function SectionPage({ section, snapshot, engine }: {
+  section: AppSection; snapshot: DashboardSnapshot; engine: NipponQuestEngineAdapter;
 }) {
   if (section === "learn") return <section className="space-y-4">
     <header><h1 className="text-xl font-bold text-[#F4E3C4]">Aprender</h1><p className="mt-1 text-sm text-[#C0CCE0]">Tus seis mundos de japonés.</p></header>
