@@ -128,7 +128,6 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
       <div className="relative flex items-center gap-3">
         <button type="button" aria-label="Notificaciones" aria-expanded={panel === "notifications"} onClick={() => { setMessage(""); setPanel(panel === "notifications" ? null : "notifications"); }} className="relative grid size-9 place-items-center rounded-full text-[#D5DDED] transition-colors hover:bg-[#263858] focus-visible:outline-2 focus-visible:outline-[#EDA9C1]">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-          <span aria-hidden="true" className="absolute right-[6px] top-[5px] size-1.5 rounded-full bg-[#EDA9C1]" />
         </button>
         <div aria-label={`${snapshot.rankLabel}, ${xp} XP`} className="flex h-[38px] w-[108px] flex-col justify-center rounded-full border border-[#435576] bg-[#1D2B45] px-2.5 sm:w-auto sm:px-3">
           <span className="whitespace-nowrap text-[9px] font-semibold leading-[13px] sm:text-[11px]">{snapshot.rankLabel} - {xp} XP</span>
