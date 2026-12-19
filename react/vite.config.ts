@@ -7,6 +7,9 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [tailwindcss(), react()],
+  server: {
+    fs: { allow: [".."] },
+  },
   test: {
     environment: 'node',
     globals: true,
