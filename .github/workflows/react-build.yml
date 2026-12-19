@@ -6,7 +6,7 @@ on:
       - feat/builder-dashboard-integration
   pull_request:
     branches:
-      - main
+      - feat/react-migration
     paths:
       - "react/**"
       - "js/**"
