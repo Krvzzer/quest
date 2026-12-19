@@ -12,10 +12,12 @@ export interface LearningWorldProgress {
 }
 export interface DailyGoalProgress { id: string; label: string; current: number; target: number; }
 export interface RecentActivity { id: string; title: string; detail: string; meta: string; symbol: string; }
+export interface LibraryEntry { id: string; world: string; japanese: string; reading: string; meaning: string; kind: string; note: string; }
 export interface DashboardSnapshot {
   rankLabel: string; experiencePoints: number; nextRankProgress: number; currentStreak: number;
   recommendation: { prompt: string; actionLabel: string; reviewCount: number };
-  worlds: LearningWorldProgress[]; dailyGoals: DailyGoalProgress[]; recentActivity: RecentActivity[];
+  worlds: LearningWorldProgress[]; dailyGoals: DailyGoalProgress[]; recentActivity: RecentActivity[]; libraryEntries: LibraryEntry[];
+  totalAnswers: number; correctAnswers: number; bestStreak: number; completedSessions: number;
 }
 export interface EngineQuestion {
   mode: string; it: any; its?: any[]; big?: string; sub?: string;
@@ -24,7 +26,7 @@ export interface EngineQuestion {
 export interface NipponQuestEngineAdapter {
   getDashboardSnapshot(): Promise<DashboardSnapshot>;
   getDashboardSnapshotSync(): DashboardSnapshot;
-  startTraining(): void;
+  startTraining(world?: number): void;
   startPractice(mode: "exam" | "survival" | "review"): void;
   makeQuestion(mode: string, world?: number | "all"): EngineQuestion;
   gradeQuestion(question: EngineQuestion, correct: boolean, pickedId?: string): number;
@@ -60,6 +62,14 @@ export function getSnapshot(): DashboardSnapshot {
     dailyGoals: Engine.MISSIONS.map((mission: any) => ({
       id: mission.k, label: mission.t, current: Math.min(daily[mission.k] ?? 0, mission.n), target: mission.n,
     })),
+    totalAnswers: state.tot ?? 0,
+    correctAnswers: state.ok ?? 0,
+    bestStreak: state.best ?? 0,
+    completedSessions: (state.hist ?? []).length,
+    libraryEntries: WORLDS.flatMap((world: any) => world.items.map((item: any) => ({
+      id: item.id, world: world.n, japanese: item.jp, reading: item.r?.[0] ?? "",
+      meaning: item.es ?? item.note ?? "", kind: item.kind, note: item.note ?? "",
+    }))),
     recentActivity: (state.hist ?? []).slice(-3).reverse().map((item: any, index: number) => ({
       id: `${item.d}-${item.m}-${index}`,
       title: modeLabel[item.m] ?? "Práctica completada",
@@ -75,7 +85,7 @@ export function createNipponQuestAdapter(): NipponQuestEngineAdapter {
   return {
     getDashboardSnapshot: async () => getSnapshot(),
     getDashboardSnapshotSync: () => getSnapshot(),
-    startTraining: () => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode: "mix" } })),
+    startTraining: (world) => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode: "mix", world: world ?? "all" } })),
     startPractice: (mode) => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode } })),
     makeQuestion: (mode, world = "all") => Engine.makeQ(mode, world),
     gradeQuestion: (question, correct, pickedId) => {
