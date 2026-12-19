@@ -7,8 +7,8 @@ const panel = "rounded-lg border border-[#30415F] bg-[#17243C]";
 
 
 const curiosities = [
-  { question: "¿Sabías que...へ?", detail: "Cuando へ se usa como partícula de dirección, se pronuncia “e” en lugar de “he”.", japanese: "日本へ行きます。", kana: "にほんへいきます。", translation: "Voy a Japón.", category: "Partículas" },
-  { question: "¿Sabías que...は?", detail: "La partícula は marca el tema de una oración y se pronuncia “wa”.", japanese: "日本は島国です。", kana: "にほんはしまぐにです。", translation: "Japón es un país insular.", category: "Partículas" },
+  { question: "¿Sabías que...へ?", detail: "Cuando へ se usa como partícula de dirección, se pronuncia «e» en lugar de «he».", japanese: "日本へ行きます。", kana: "にほんへいきます。", translation: "Voy a Japón.", category: "Partículas" },
+  { question: "¿Sabías que...は?", detail: "La partícula は marca el tema de una oración y se pronuncia «wa».", japanese: "日本は島国です。", kana: "にほんはしまぐにです。", translation: "Japón es un país insular.", category: "Partículas" },
 ];
 
 function ProgressBar({ value }: { value: number }) {
