@@ -85,8 +85,8 @@ export function HomePage({ engine, snapshot, notice }: { engine: NipponQuestEngi
       <section className={`${panel} !bg-[#131A2A] relative flex min-h-[140px] items-center overflow-hidden px-4 py-5 sm:px-5`}>
         <div className="relative z-10 min-w-0 flex-1 pr-[180px] sm:pr-3">
           <h1 className="text-xl font-bold leading-6 text-[#F4E3C4]">¡Bienvenido de nuevo!</h1>
-          <p className="mt-1.5 font-['Noto_Sans_JP',sans-serif] text-xs leading-5 text-[#D2DCEC]">ä»Šæ—¥ã‚‚é ‘å¼µã‚Šã¾しょう！</p>
-          <p className="mt-3 max-w-[440px] text-[13px] leading-[19px] text-[#E2E8F1]">Te cuesta distinguir la ゆ y を. Preparé una práctica para reforzarlos.</p>
+          <p className="mt-1.5 font-['Noto_Sans_JP',sans-serif] text-xs leading-5 text-[#D2DCEC]">今日も頑張りましょう！</p>
+          <p className="mt-3 max-w-[440px] text-[13px] leading-[19px] text-[#E2E8F1]">{snapshot.recommendation.prompt}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2.5">
             <button type="button" onClick={() => engine.startTraining()} className="rounded-md bg-[#EDA9C1] px-4 py-[5px] text-xs font-bold leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">Entrenar ↗</button>
           </div>
