@@ -29,7 +29,7 @@ function LearningArtwork({ kind }: { kind: string }) {
       <span className="rounded border border-[#B6A5A1] bg-[#F0E1D9] px-1.5 py-1 text-[10px] font-bold text-[#61474A]">は</span>
       <span className="rounded border border-[#9BB2BD] bg-[#DDE8E8] px-1.5 py-1 text-[10px] font-bold text-[#293D52]">日本語</span>
       <span className="rounded border border-[#B6A5A1] bg-[#F0E1D9] px-1.5 py-1 text-[10px] font-bold text-[#61474A]">を</span>
-      <span className="rounded border border-[#9BB2BD] bg-[#DDE8E8] px-1.5 py-1 text-[10px] font-bold text-[#293D52]">å‹‰強</span>
+      <span className="rounded border border-[#9BB2BD] bg-[#DDE8E8] px-1.5 py-1 text-[10px] font-bold text-[#293D52]">勉強</span>
     </div>;
   }
   return <div className="relative flex h-[34px] items-center justify-center">
@@ -65,7 +65,7 @@ function DailyProgress({ snapshot, engine }: { snapshot: DashboardSnapshot; engi
     <div className="mt-5 border-t border-[#2C3C58] pt-4">
       <h3 className="text-[13px] font-semibold">Práctica especial</h3>
       <div className="mt-3 space-y-2 font-['Noto_Sans_JP',sans-serif] text-[11px] font-medium">
-        <button type="button" onClick={() => engine.startPractice("exam")} className="w-full rounded-md bg-[#EDA9C1] px-2 py-2 text-center leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">ã•ã„ã—ã‚…ã†ã—けん · Examen (20)</button>
+        <button type="button" onClick={() => engine.startPractice("exam")} className="w-full rounded-md bg-[#EDA9C1] px-2 py-2 text-center leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">さいしゅうしけん · Examen (20)</button>
         <button type="button" onClick={() => engine.startPractice("survival")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">さばいばる · Supervivencia</button>
         <button type="button" onClick={() => engine.startPractice("review")} className="w-full rounded-md border border-[#405272] bg-[#243550] px-2 py-2 text-center leading-4 text-[#DDE5F1] transition-colors hover:bg-[#304565] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">きょうのふくしゅう · Repasar</button>
       </div>
