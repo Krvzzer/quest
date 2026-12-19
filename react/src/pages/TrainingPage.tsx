@@ -4,9 +4,9 @@ import type { EngineQuestion, NipponQuestEngineAdapter } from "../engine/adapter
 type SessionMode = "mix" | "exam" | "survival" | "review";
 const engineMode = (mode: SessionMode) => mode === "exam" ? "quick" : mode === "survival" ? "mix" : mode === "review" ? "mix" : mode;
 
-export function TrainingPage({ engine, mode, onExit }: { engine: NipponQuestEngineAdapter; mode: SessionMode; onExit: () => void }) {
+export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQuestEngineAdapter; mode: SessionMode; world: number | "all"; onExit: () => void }) {
   const target = mode === "exam" ? 20 : mode === "survival" ? 999 : 10;
-  const [question, setQuestion] = useState<EngineQuestion>(() => engine.makeQuestion(engineMode(mode), "all"));
+  const [question, setQuestion] = useState<EngineQuestion>(() => engine.makeQuestion(engineMode(mode), world));
   const [count, setCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [answer, setAnswer] = useState("");
