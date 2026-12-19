@@ -22,7 +22,7 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
     setDone(true);
   };
   const next = () => {
-    setQuestion(engine.makeQuestion(engineMode(mode), "all"));
+    setQuestion(engine.makeQuestion(engineMode(mode), world));
     setAnswer("");
     setBuilt([]);
     setFeedback("");
