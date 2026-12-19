@@ -14,14 +14,22 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
   const [feedback, setFeedback] = useState("");
   const [done, setDone] = useState(false);
   const [summary, setSummary] = useState<string[]>([]);
+  const [summaryPct, setSummaryPct] = useState<number | null>(null);
+  const [pendingFinish, setPendingFinish] = useState<{ n: number; ok: number } | null>(null);
 
   const finish = (n = count, ok = correctCount) => {
     if (done) return;
     const result = engine.finishSession({ mode, n, ok });
     setSummary(result.msgs);
+    setSummaryPct(result.pct);
     setDone(true);
   };
   const next = () => {
+    if (pendingFinish) {
+      finish(pendingFinish.n, pendingFinish.ok);
+      setPendingFinish(null);
+      return;
+    }
     setQuestion(engine.makeQuestion(engineMode(mode), world));
     setAnswer("");
     setBuilt([]);
@@ -46,12 +54,13 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
     setCount(nextCount);
     setCorrectCount(nextCorrect);
     setFeedback((correct ? "¡Correcto! " : "No exactamente. ") + engine.explainQuestion(question, pickedId));
-    if ((mode === "survival" && !correct) || nextCount >= target) finish(nextCount, nextCorrect);
+    if ((mode === "survival" && !correct) || nextCount >= target) setPendingFinish({ n: nextCount, ok: nextCorrect });
   };
 
   if (done) return <section className="mx-auto max-w-xl rounded-xl border border-[#30415F] bg-[#17243C] p-6 text-center">
     <h1 className="text-2xl font-bold text-[#F4E3C4]">Sesión terminada</h1>
     <p className="mt-3 text-[#D7E0EF]">{correctCount} de {count} respuestas correctas</p>
+    {summaryPct !== null && <p className="mt-2 text-lg font-semibold text-[#EDA9C1]">Resultado del examen: {summaryPct}%</p>}
     {summary.map(message => <p key={message} className="mt-2 text-sm text-[#EDA9C1]">{message}</p>)}
     <button onClick={onExit} className="mt-6 rounded-md bg-[#EDA9C1] px-5 py-2 font-semibold text-[#172039]">Volver al inicio</button>
   </section>;
@@ -75,7 +84,7 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
         <input value={answer} onChange={event => setAnswer(event.target.value)} disabled={Boolean(feedback)} className="min-w-0 flex-1 rounded-md border border-[#405272] bg-[#101B31] px-3 py-2" placeholder="Escribí tu respuesta" />
         <button disabled={Boolean(feedback)} className="rounded-md bg-[#EDA9C1] px-4 py-2 font-semibold text-[#172039]">Comprobar</button>
       </form>}
-      {feedback && <div className="mt-5 rounded-lg border border-[#405272] bg-[#22334E] p-3 text-sm leading-6">{feedback}<button onClick={next} className="mt-3 block rounded-md bg-[#EDA9C1] px-4 py-2 font-semibold text-[#172039]">Continuar</button></div>}
+      {feedback && <div className="mt-5 rounded-lg border border-[#405272] bg-[#22334E] p-3 text-sm leading-6">{feedback}<button onClick={next} className="mt-3 block rounded-md bg-[#EDA9C1] px-4 py-2 font-semibold text-[#172039]">{pendingFinish ? "Ver resultados" : "Continuar"}</button></div>}
     </article>
     <p className="text-center text-xs text-[#AEB8D0]">{count}/{target} · {correctCount} correctas</p>
   </section>;
