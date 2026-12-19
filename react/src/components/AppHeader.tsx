@@ -78,7 +78,7 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
       setPanel(null);
       setMessage("");
     };
-    reader.onerror = () => setMessage("No se pudo abrir la imagen. IntÃ©ntalo de nuevo.");
+    reader.onerror = () => setMessage("No se pudo abrir la imagen. Inténtalo de nuevo.");
     reader.readAsDataURL(file);
   };
 
@@ -104,14 +104,14 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
         setMessage("No se pudo guardar la imagen en este dispositivo.");
       }
     };
-    image.onerror = () => setMessage("No se pudo procesar la imagen. IntÃ©ntalo con otra.");
+    image.onerror = () => setMessage("No se pudo procesar la imagen. Inténtalo con otra.");
     image.src = pendingPhoto;
   };
 
   const removePhoto = () => {
     localStorage.removeItem(profileImageKey);
     setProfileImage(null);
-    setMessage("La foto se eliminÃ³. Se muestran tus iniciales.");
+    setMessage("La foto se eliminó. Se muestran tus iniciales.");
   };
 
   const saveName = () => {
@@ -138,7 +138,7 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
           {profileImage ? <img src={profileImage} alt="" className="size-full object-cover" /> : initialsFor(displayName)}
         </button>
         {panel && <div className="absolute right-0 top-[48px] z-40 w-[min(300px,calc(100vw-24px))] rounded-xl border border-[#344664] bg-[#17243B] p-4 text-sm text-[#D7E0EF] shadow-xl">
-          {panel === "notifications" ? <p className="leading-5">Las notificaciones estarÃ¡n disponibles prÃ³ximamente.</p> : panel === "settings" ? <div><h2 className="font-semibold text-[#F7F1F5]">Ajustes</h2><p className="mt-2 text-xs leading-5 text-[#B8C5D9]">Los ajustes estarÃ¡n disponibles prÃ³ximamente.</p><button type="button" onClick={() => setPanel("profile")} className="mt-3 text-xs font-medium text-[#EDA9C1]">Volver al perfil</button></div> : <>
+          {panel === "notifications" ? <p className="leading-5">Las notificaciones estarán disponibles próximamente.</p> : panel === "settings" ? <div><h2 className="font-semibold text-[#F7F1F5]">Ajustes</h2><p className="mt-2 text-xs leading-5 text-[#B8C5D9]">Los ajustes estarán disponibles próximamente.</p><button type="button" onClick={() => setPanel("profile")} className="mt-3 text-xs font-medium text-[#EDA9C1]">Volver al perfil</button></div> : <>
             <div className="flex items-center gap-3 border-b border-[#344664] pb-3">
               <div className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border border-[#435576] bg-[#263858] font-semibold">{profileImage ? <img src={profileImage} alt="" className="size-full object-cover" /> : initialsFor(displayName)}</div>
               <div className="min-w-0"><p className="text-[10px] uppercase tracking-[0.12em] text-[#9EACC4]">Perfil de estudiante</p><p className="truncate font-semibold text-[#F7F1F5]">{displayName}</p></div>
@@ -160,7 +160,7 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
       </div>
       {photoDialogOpen && pendingPhoto && <div className="fixed inset-0 z-[70] grid place-items-center bg-[#080F1D]/80 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setPhotoDialogOpen(false); setPendingPhoto(null); } }}>
         <section role="dialog" aria-modal="true" aria-labelledby="photo-dialog-title" className="w-full max-w-[390px] rounded-xl border border-[#344664] bg-[#17243B] p-5 shadow-2xl">
-          <div className="flex items-start justify-between gap-4"><div><h2 id="photo-dialog-title" className="text-lg font-semibold text-[#F7F1F5]">Ajustar foto</h2><p className="mt-1 text-sm leading-5 text-[#B8C5D9]">Mueve la imagen para centrar el recorte circular.</p></div><button type="button" aria-label="Cancelar" onClick={() => { setPhotoDialogOpen(false); setPendingPhoto(null); }} className="grid size-8 shrink-0 place-items-center rounded-md text-[#C0CCE0] hover:bg-[#263858]">Ã—</button></div>
+          <div className="flex items-start justify-between gap-4"><div><h2 id="photo-dialog-title" className="text-lg font-semibold text-[#F7F1F5]">Ajustar foto</h2><p className="mt-1 text-sm leading-5 text-[#B8C5D9]">Mueve la imagen para centrar el recorte circular.</p></div><button type="button" aria-label="Cancelar" onClick={() => { setPhotoDialogOpen(false); setPendingPhoto(null); }} className="grid size-8 shrink-0 place-items-center rounded-md text-[#C0CCE0] hover:bg-[#263858]">×</button></div>
           <div className="my-5 flex justify-center"><div className="size-36 overflow-hidden rounded-full border-2 border-[#EDA9C1] bg-[#101B31]"><canvas ref={cropPreview} width={288} height={288} role="img" aria-label="Vista previa del recorte circular" className="size-full object-cover" /></div></div>
           <label className="grid gap-1.5 text-xs text-[#D7E0EF]">Zoom <input type="range" min="1" max="3" step="0.05" value={cropZoom} onChange={(event) => setCropZoom(Number(event.currentTarget.value))} className="accent-[#EDA9C1]" /></label>
           <label className="mt-3 grid gap-1.5 text-xs text-[#D7E0EF]">Horizontal <input type="range" min="0" max="100" value={cropX} onChange={(event) => setCropX(Number(event.currentTarget.value))} className="accent-[#EDA9C1]" /></label>
