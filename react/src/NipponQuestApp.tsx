@@ -12,12 +12,14 @@ export default function NipponQuestApp() {
   const [activeSection, setActiveSection] = useState<AppSection>("home");
   const [notice, setNotice] = useState("");
   const [sessionMode, setSessionMode] = useState<"mix" | "exam" | "survival" | "review" | null>(null);
+  const [sessionWorld, setSessionWorld] = useState<number | "all">("all");
 
   const refresh = () => setSnapshot(engine.getDashboardSnapshotSync());
   useEffect(() => {
     const start = (event: Event) => {
-      const detail = (event as CustomEvent<{ mode: "mix" | "exam" | "survival" | "review" }>).detail;
+      const detail = (event as CustomEvent<{ mode: "mix" | "exam" | "survival" | "review"; world?: number | "all" }>).detail;
       setSessionMode(detail.mode);
+      setSessionWorld(detail.world ?? "all");
       setNotice("");
     };
     window.addEventListener("nq:start-session", start);
@@ -33,7 +35,7 @@ export default function NipponQuestApp() {
   return (
     <AppShell snapshot={snapshot} activeSection={activeSection} onNavigate={navigate}>
       {sessionMode ? (
-        <TrainingPage engine={engine} mode={sessionMode} onExit={() => { setSessionMode(null); refresh(); }} />
+        <TrainingPage engine={engine} mode={sessionMode} world={sessionWorld} onExit={() => { setSessionMode(null); refresh(); }} />
       ) : activeSection === "home" ? (
         <HomePage engine={engine} snapshot={snapshot} notice={notice} />
       ) : (
