@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 // These are the existing Nippon Quest domain modules. React consumes them through this adapter.
 // @ts-ignore -- shared JavaScript engine, intentionally not rewritten in TypeScript
 import * as Engine from "../../../js/engine.js";
@@ -27,7 +26,7 @@ export interface NipponQuestEngineAdapter {
   getDashboardSnapshotSync(): DashboardSnapshot;
   startTraining(): void;
   startPractice(mode: "exam" | "survival" | "review"): void;
-  makeQuestion(mode: string, world?: number): EngineQuestion;
+  makeQuestion(mode: string, world?: number | "all"): EngineQuestion;
   gradeQuestion(question: EngineQuestion, correct: boolean, pickedId?: string): number;
   explainQuestion(question: EngineQuestion, pickedId?: string): string;
   finishSession(session: { mode: string; n: number; ok: number }): { msgs: string[]; pct: number | null };
@@ -78,7 +77,7 @@ export function createNipponQuestAdapter(): NipponQuestEngineAdapter {
     getDashboardSnapshotSync: () => getSnapshot(),
     startTraining: () => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode: "mix" } })),
     startPractice: (mode) => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode } })),
-    makeQuestion: (mode, world = "all" as any) => Engine.makeQ(mode, world),
+    makeQuestion: (mode, world = "all") => Engine.makeQ(mode, world),
     gradeQuestion: (question, correct, pickedId) => {
       const conf = !correct && pickedId && question.it?.id ? `${question.it.id}>${pickedId}` : null;
       return Engine.grade(question.its?.length ? question.its : [question.it], correct, conf);
