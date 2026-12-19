@@ -35,7 +35,7 @@ export default function NipponQuestApp() {
       {sessionMode ? (
         <TrainingPage engine={engine} mode={sessionMode} onExit={() => { setSessionMode(null); refresh(); }} />
       ) : activeSection === "home" ? (
-        <HomePage engine={engine} snapshot={snapshot} notice={notice} onNotice={setNotice} />
+        <HomePage engine={engine} snapshot={snapshot} notice={notice} />
       ) : (
         <SectionPage section={activeSection} snapshot={snapshot} engine={engine} />
       )}
