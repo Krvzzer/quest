@@ -131,7 +131,7 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
           <span aria-hidden="true" className="absolute right-[6px] top-[5px] size-1.5 rounded-full bg-[#EDA9C1]" />
         </button>
         <div aria-label={`${snapshot.rankLabel}, ${xp} XP`} className="flex h-[38px] w-[108px] flex-col justify-center rounded-full border border-[#435576] bg-[#1D2B45] px-2.5 sm:w-auto sm:px-3">
-          <span className="whitespace-nowrap text-[9px] font-semibold leading-[13px] sm:text-[11px]">Nivel 15 - {xp} XP</span>
+          <span className="whitespace-nowrap text-[9px] font-semibold leading-[13px] sm:text-[11px]">{snapshot.rankLabel} - {xp} XP</span>
           <span className="mt-1 block h-1 w-[78px] overflow-hidden rounded-full bg-[#344664]"><span className="block h-full rounded-full bg-[#EDA9C1]" style={{ width: `${snapshot.nextRankProgress}%` }} /></span>
         </div>
         <button type="button" aria-label={`Perfil de ${displayName}`} aria-expanded={panel === "profile"} onClick={() => { setMessage(""); setPanel(panel === "profile" ? null : "profile"); }} className="grid size-10 place-items-center overflow-hidden rounded-full border border-[#435576] bg-[#263858] text-sm font-semibold text-[#F7F1F5] transition-colors hover:border-[#EDA9C1] focus-visible:outline-2 focus-visible:outline-[#EDA9C1]">
