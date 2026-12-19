@@ -73,7 +73,7 @@ function DailyProgress({ snapshot, engine }: { snapshot: DashboardSnapshot; engi
   </aside>;
 }
 
-export function HomePage({ engine, snapshot, notice, onNotice }: { engine: NipponQuestEngineAdapter; snapshot: DashboardSnapshot; notice: string; onNotice: (message: string) => void }) {
+export function HomePage({ engine, snapshot, notice }: { engine: NipponQuestEngineAdapter; snapshot: DashboardSnapshot; notice: string }) {
   const [curiosityIndex, setCuriosityIndex] = useState(0);
   const curiosity = curiosities[curiosityIndex];
   const playReview = () => {
@@ -126,13 +126,13 @@ export function HomePage({ engine, snapshot, notice, onNotice }: { engine: Nippo
                 <p className="truncate text-[11px] leading-4 text-[#D2DCEC]">{item.detail}</p>
                 <p className="mt-1 text-[9px] leading-3 text-[#B8C5D9]">{item.meta}</p>
               </div>
-            </article>)}
+            </article>) : <p className="text-[11px] text-[#B8C5D9]">Todavía no hay actividad registrada.</p>}
           </div>
         </section>
 
         <section className={`${panel} p-3`}>
           <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[13px] font-semibold">♧ ¿Sabías que...? — æ—¥æœ¬èªžã®è±†çŸ¥識</h2>
+            <h2 className="text-[13px] font-semibold">♧ ¿Sabías que...? — 日本語の豆知識</h2>
             <span className="rounded bg-[#263956] px-2 py-1 text-[9px] text-[#D2DCEC]">Curiosidad · Partículas</span>
           </header>
           <p className="text-[13px] font-semibold leading-5">{curiosity.question}</p>
