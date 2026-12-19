@@ -37,7 +37,7 @@ export default function NipponQuestApp() {
       ) : activeSection === "home" ? (
         <HomePage engine={engine} snapshot={snapshot} notice={notice} onNotice={setNotice} />
       ) : (
-        <SectionPage section={activeSection} snapshot={snapshot} engine={engine} onRefresh={refresh} />
+        <SectionPage section={activeSection} snapshot={snapshot} engine={engine} />
       )}
     </AppShell>
   );
