@@ -64,7 +64,7 @@ export function Sidebar({ activeSection, onNavigate, collapsed, onToggleCollapse
         <div className="-mt-1 flex h-12 shrink-0 items-center overflow-hidden border-b border-[#283957] pb-3">
           <a href="#home" onClick={goHome} aria-label="Nippon Quest — Inicio" className={`flex w-full min-w-0 items-center overflow-hidden transition-[gap] duration-200 ${collapsed ? "gap-0 justify-start" : "gap-2 justify-start"}`}>
             <img src={logo} alt="" className={`size-8 shrink-0 transition-[margin] duration-200 ${collapsed ? "ml-1" : "ml-0"}`} />
-            <span aria-hidden={collapsed} className={`overflow-hidden whitespace-nowrap text-[12px] font-bold leading-4 tracking-[-0.02em] transition-[max-width,opacity,transform] duration-200 ease-in-out ${collapsed ? "max-w-0 -translate-x-1 opacity-0" : "max-w-[130px] translate-x-0 opacity-100 delay-200"}`}>NIPPON QUEST<span className="block font-['Noto_Sans_JP',sans-serif] text-[10px] font-normal text-[#AEB8D0]">æ—¥æœ¬ã‚¯ã‚¨ã‚¹ãƒˆ</span></span>
+            <span aria-hidden={collapsed} className={`overflow-hidden whitespace-nowrap text-[12px] font-bold leading-4 tracking-[-0.02em] transition-[max-width,opacity,transform] duration-200 ease-in-out ${collapsed ? "max-w-0 -translate-x-1 opacity-0" : "max-w-[130px] translate-x-0 opacity-100 delay-200"}`}>NIPPON QUEST<span className="block font-['Noto_Sans_JP',sans-serif] text-[10px] font-normal text-[#AEB8D0]">日本クエスト</span></span>
           </a>
         </div>
         <div className="mt-3 w-full shrink-0 border-b border-[#344054] pb-3">
@@ -88,7 +88,7 @@ export function Sidebar({ activeSection, onNavigate, collapsed, onToggleCollapse
         <div className="flex h-12 items-center justify-between border-b border-[#283957] pb-3">
           <a href="#home" onClick={goHome} className="flex items-center gap-2">
             <img src={logo} alt="" className="size-8 shrink-0" />
-            <span className="text-[12px] font-bold leading-4">NIPPON QUEST<span className="block font-['Noto_Sans_JP',sans-serif] text-[10px] font-normal text-[#AEB8D0]">æ—¥æœ¬ã‚¯ã‚¨ã‚¹ãƒˆ</span></span>
+            <span className="text-[12px] font-bold leading-4">NIPPON QUEST<span className="block font-['Noto_Sans_JP',sans-serif] text-[10px] font-normal text-[#AEB8D0]">日本クエスト</span></span>
           </a>
           <button type="button" aria-label="Cerrar menú" onClick={() => setMobileOpen(false)} className="grid size-9 place-items-center rounded-md text-[#C0CCE0] hover:bg-[#1D2C48] focus-visible:outline-2 focus-visible:outline-[#EDA9C1]"><X aria-hidden="true" size={20} /></button>
         </div>
