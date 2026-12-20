@@ -6,9 +6,8 @@ const engineMode = (mode: SessionMode) => mode === "exam" ? "quick" : mode === "
 
 export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQuestEngineAdapter; mode: SessionMode; world: number | "all"; onExit: () => void }) {
   const target = mode === "exam" ? 20 : mode === "survival" ? 999 : 10;
-  const survivalDurationMs = 60_000;
+  const survivalDurationMs = mode === "survival" ? Math.max(6_000, 12_000 - Math.floor(correctCount / 3) * 500) : 0;
   const [remainingMs, setRemainingMs] = useState(survivalDurationMs);
-  const [timeExpired, setTimeExpired] = useState(false);
   const [question, setQuestion] = useState<EngineQuestion>(() => engine.makeQuestion(engineMode(mode), world));
   const [count, setCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -28,19 +27,19 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
     setDone(true);
   };
   useEffect(() => {
-    if (mode !== "survival" || done) return;
+    if (mode !== "survival" || done || feedback) return;
+    setRemainingMs(survivalDurationMs);
     const deadline = Date.now() + survivalDurationMs;
     const timer = window.setInterval(() => {
       const left = Math.max(0, deadline - Date.now());
       setRemainingMs(left);
-      if (left === 0) { window.clearInterval(timer); setTimeExpired(true); }
-    }, 200);
+      if (left === 0) {
+        window.clearInterval(timer);
+        finish(count, correctCount);
+      }
+    }, 100);
     return () => window.clearInterval(timer);
-  }, [mode, done]);
-
-  useEffect(() => {
-    if (timeExpired && !done) finish(count, correctCount);
-  }, [timeExpired, done, count, correctCount]);
+  }, [mode, done, feedback, count, correctCount, survivalDurationMs]);
 
   const next = () => {
     if (pendingFinish) {
@@ -88,7 +87,7 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
       <div><p className="text-xs text-[#AEB8D0]">{mode === "exam" ? "Examen" : mode === "survival" ? "Supervivencia" : mode === "review" ? "Repaso" : mode === "quick" ? "Respuesta rápida" : mode === "read" ? "Lectura" : mode === "build" ? "Construcción" : mode === "combat" ? "Combate" : "Entrenamiento"}</p><h1 className="text-xl font-bold text-[#F4E3C4]">Práctica japonesa</h1></div>
       <button onClick={() => finish()} className="rounded-md border border-[#405272] px-3 py-2 text-sm">Terminar</button>
     </header>
-    {mode === "survival" && <div role="timer" aria-live="off" className="flex items-center justify-between rounded-lg border border-[#405272] bg-[#1D2B45] px-3 py-2"><span className="text-xs font-semibold text-[#D7E0EF]">Tiempo restante</span><strong className="tabular-nums text-lg text-[#F4E3C4]">{Math.floor(remainingMs / 1000 / 60)}:{String(Math.floor(remainingMs / 1000) % 60).padStart(2, "0")}</strong></div>}
+    {mode === "survival" && <div role="timer" aria-live="off" data-window-ms={survivalDurationMs} className="flex items-center justify-between rounded-lg border border-[#405272] bg-[#1D2B45] px-3 py-2"><span className="text-xs font-semibold text-[#D7E0EF]">Tiempo restante</span><strong className="tabular-nums text-lg text-[#F4E3C4]">{Math.floor(remainingMs / 1000 / 60)}:{String(Math.floor(remainingMs / 1000) % 60).padStart(2, "0")}</strong></div>}
     <div className="h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full bg-[#EDA9C1] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${mode === "survival" ? (1 - remainingMs / survivalDurationMs) * 100 : Math.min(100, count / target * 100)}%` }} /></div>
     <article className="rounded-xl border border-[#30415F] bg-[#17243C] p-5">
       <p className="text-sm text-[#C0CCE0]">{question.sub}</p>
