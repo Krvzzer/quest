@@ -219,8 +219,8 @@ test('avatar accepts device images, crops, persists, replaces, and restores init
   }
   await firstDialog.getByRole('button', { name: 'Guardar avatar' }).click()
 
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toContain('data:image/jpeg')
   const firstImage = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
-  expect(firstImage).toContain('data:image/jpeg')
   await expect(page.getByRole('button', { name: /^Perfil de/ }).locator('img')).toBeVisible()
 
   await page.reload()
@@ -230,8 +230,8 @@ test('avatar accepts device images, crops, persists, replaces, and restores init
   const secondDialog = await chooseAvatarImage(page, 'captura-de-pantalla.svg', '#95BE72')
   await expect(secondDialog.getByRole('img', { name: 'Vista previa del recorte circular' })).toBeVisible()
   await secondDialog.getByRole('button', { name: 'Guardar avatar' }).click()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toContain('data:image/jpeg')
   const secondImage = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
-  expect(secondImage).toContain('data:image/jpeg')
   expect(secondImage).not.toBe(firstImage)
 
   await page.reload()
@@ -248,8 +248,8 @@ test('avatar cancellation, invalid files, and storage failures preserve the prev
   await page.goto('/')
   const firstDialog = await chooseAvatarImage(page, 'avatar-original.svg', '#8298C4')
   await firstDialog.getByRole('button', { name: 'Guardar avatar' }).click()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toContain('data:image/jpeg')
   const original = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
-  expect(original).toContain('data:image/jpeg')
 
   const canceledDialog = await chooseAvatarImage(page, 'seleccion-cancelada.svg', '#D98DAF')
   await canceledDialog.getByRole('button', { name: 'Cancelar', exact: true }).click()
