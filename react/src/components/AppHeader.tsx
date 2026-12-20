@@ -100,6 +100,7 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
       setMessage("");
     };
     reader.onerror = () => setMessage("No se pudo abrir la imagen. Inténtalo de nuevo.");
+    reader.onabort = () => setMessage("La lectura se canceló. Tu avatar anterior sigue intacto.");
     reader.readAsDataURL(file);
   };
 
