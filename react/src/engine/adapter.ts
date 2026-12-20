@@ -5,6 +5,7 @@ import * as Engine from "../../../js/engine.js";
 import { WORLDS } from "../../../js/data.js";
 // @ts-ignore -- shared local persistence
 import { load, get } from "../../../js/store.js";
+import { LIBRARY_REGISTER_ENTRIES, type JapaneseRegister } from "../data/library-registers";
 
 export interface LearningWorldProgress {
   id: string; index: string; title: string; description: string;
@@ -12,7 +13,19 @@ export interface LearningWorldProgress {
 }
 export interface DailyGoalProgress { id: string; label: string; current: number; target: number; }
 export interface RecentActivity { id: string; title: string; detail: string; meta: string; symbol: string; }
-export interface LibraryEntry { id: string; world: string; japanese: string; reading: string; meaning: string; kind: string; note: string; }
+export interface LibraryEntry {
+  id: string;
+  world: string;
+  japanese: string;
+  reading: string;
+  meaning: string;
+  kind: string;
+  note: string;
+  casual?: { japanese: string; reading: string; meaning?: string };
+  polite?: { japanese: string; reading: string; meaning?: string };
+  recommendedRegister?: JapaneseRegister;
+  registerNote?: string;
+}
 export interface DashboardSnapshot {
   rankLabel: string; experiencePoints: number; nextRankProgress: number; currentStreak: number;
   recommendation: { prompt: string; actionLabel: string; reviewCount: number };
@@ -67,8 +80,14 @@ export function getSnapshot(): DashboardSnapshot {
     bestStreak: state.best ?? 0,
     completedSessions: (state.hist ?? []).length,
     libraryEntries: WORLDS.flatMap((world: any) => world.items.map((item: any) => ({
-      id: item.id, world: world.n, japanese: item.jp, reading: item.r?.[0] ?? "",
-      meaning: item.es ?? item.note ?? "", kind: item.kind, note: item.note ?? "",
+      id: item.id,
+      world: world.n,
+      japanese: item.jp,
+      reading: item.r?.[0] ?? "",
+      meaning: item.es ?? item.note ?? "",
+      kind: item.kind,
+      note: item.note ?? "",
+      ...(LIBRARY_REGISTER_ENTRIES[item.id] ?? {}),
     }))),
     recentActivity: (state.hist ?? []).slice(-3).reverse().map((item: any, index: number) => ({
       id: `${item.d}-${item.m}-${index}`,
