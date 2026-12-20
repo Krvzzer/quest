@@ -72,7 +72,8 @@ export function SectionPage({ section, snapshot, engine }: {
       ["Experiencia", snapshot.experiencePoints + " XP"],
       ["Respuestas correctas", snapshot.correctAnswers],
       ["Precisión global", snapshot.totalAnswers ? accuracy + "%" : "—"],
-      ["Racha de aciertos", snapshot.currentStreak],
+      ["Días activos consecutivos", snapshot.dailyStreak],
+      ["Racha de aciertos actual", snapshot.currentStreak],
       ["Mejor racha de aciertos", snapshot.bestStreak],
       ["Sesiones registradas", snapshot.completedSessions],
       ["Por repasar", snapshot.recommendation.reviewCount],
@@ -80,10 +81,10 @@ export function SectionPage({ section, snapshot, engine }: {
     ];
     return <section className="space-y-4">
       <header><h1 className="text-xl font-bold text-[#F4E3C4]">Progreso</h1><p className="mt-1 text-sm text-[#C0CCE0]">Datos guardados por el motor de Nippon Quest.</p></header>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map(([label, value]) => <article key={label} className="rounded-lg border border-[#30415F] bg-[#17243C] p-4"><p className="text-xs text-[#AEB8D0]">{label}</p><p className="mt-2 text-2xl font-semibold text-[#F4E3C4]">{value}</p></article>)}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4">
+        {stats.map(([label, value]) => <article key={label} className="rounded-lg border border-[#30415F] bg-[#17243C] p-3 sm:p-4"><p className="text-[11px] leading-4 text-[#AEB8D0] sm:text-xs">{label}</p><p className="mt-1 text-xl font-semibold tabular-nums text-[#F4E3C4] sm:mt-2 sm:text-2xl">{value}</p></article>)}
       </div>
-      <div className="rounded-lg border border-[#30415F] bg-[#17243C] p-4"><h2 className="font-semibold">Objetivos de hoy</h2>{snapshot.dailyGoals.map(goal => <p key={goal.id} className="mt-3 flex justify-between text-sm text-[#D7E0EF]"><span>{goal.label}</span><span>{goal.current}/{goal.target}</span></p>)}</div>
+      <div className="rounded-lg border border-[#30415F] bg-[#17243C] p-3 sm:p-4"><h2 className="font-semibold">Objetivos de hoy</h2><div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">{snapshot.dailyGoals.map(goal => <p key={goal.id} className="flex justify-between gap-2 rounded-md bg-[#22334E] px-2 py-2 text-xs text-[#D7E0EF]"><span>{goal.label}</span><span>{goal.current}/{goal.target}</span></p>)}</div></div>
     </section>;
   }
 
