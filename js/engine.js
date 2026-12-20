@@ -98,6 +98,7 @@ function mk(mode,w,kind){
   return{mode:'quick',it,big:it.jp,sub:it.kind==='word'?'¿Qué significa?':'¿Cómo se lee?',
     opts:shuffle([it,...distract(it,4)]).map(x=>({label:label(x),id:x.id,ok:x===it}))}}
 
+export function beginSession(){const S=get();S.streak=0;save()}
 export function markActiveDay(){const S=get(),td=today();if(S.lastActiveDay===td)return S.dailyStreak||0;S.dailyStreak=S.lastActiveDay===td-1?(S.dailyStreak||0)+1:1;S.lastActiveDay=td;S.bestDailyStreak=Math.max(S.bestDailyStreak||0,S.dailyStreak);save();return S.dailyStreak}
 export const day=()=>{const S=get(),t=new Date().toLocaleDateString('sv');if(S.day.d!==t)S.day={d:t,correct:0,sessions:0,streak:0,paid:{}};return S.day};
 export const MISSIONS=[{k:'correct',n:20,xp:60,t:'Acertar 20 respuestas'},{k:'sessions',n:2,xp:50,t:'Completar 2 sesiones'},{k:'streak',n:8,xp:40,t:'Lograr una racha de 8'}];
