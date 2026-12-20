@@ -28,7 +28,7 @@ export interface LibraryEntry {
   registerNote?: string;
 }
 export interface DashboardSnapshot {
-  rankLabel: string; experiencePoints: number; nextRankProgress: number; currentStreak: number;
+  rankLabel: string; experiencePoints: number; nextRankProgress: number; currentStreak: number; dailyStreak: number;
   recommendation: { prompt: string; actionLabel: string; reviewCount: number };
   worlds: LearningWorldProgress[]; dailyGoals: DailyGoalProgress[]; recentActivity: RecentActivity[]; libraryEntries: LibraryEntry[];
   totalAnswers: number; correctAnswers: number; bestStreak: number; completedSessions: number;
@@ -76,6 +76,7 @@ export function getSnapshot(): DashboardSnapshot {
     experiencePoints: state.xp,
     nextRankProgress: Math.max(0, Math.min(100, Math.round(Engine.xpIn(state.xp) * 100))),
     currentStreak: state.streak,
+    dailyStreak: state.dailyStreak ?? 0,
     recommendation: { prompt: Engine.advice(), actionLabel: "Entrenar", reviewCount: dueCount },
     worlds: WORLDS.map((world: any) => ({
       id: String(world.id), index: String(world.id).padStart(2, "0"), title: world.n, description: world.d,
