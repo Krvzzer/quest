@@ -80,6 +80,15 @@ test('Library shows natural kanji with hiragana readings and switches register p
   await register.getByRole('button', { name: 'Amable' }).click()
   await expect(page.getByText('元気ですか？', { exact: true })).toBeVisible()
 
+  await search.fill('ます')
+  const thanksRegister = page.getByRole('group', { name: 'Registro de ありがとうございます。' })
+  const morningRegister = page.getByRole('group', { name: 'Registro de おはようございます。' })
+  await expect(thanksRegister).toBeVisible()
+  await expect(morningRegister).toBeVisible()
+  await thanksRegister.getByRole('button', { name: 'Cotidiano' }).click()
+  await expect(thanksRegister.getByRole('button', { name: 'Cotidiano' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(morningRegister.getByRole('button', { name: 'Amable' })).toHaveAttribute('aria-pressed', 'true')
+
   await search.fill('みず')
   await expect(page.getByText('水', { exact: true })).toBeVisible()
   await expect(page.getByText('みず', { exact: true })).toBeVisible()
