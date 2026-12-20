@@ -19,7 +19,7 @@ test('dashboard navigation, world activity selection, library search, and progre
 
   await page.getByRole('button', { name: 'Practicar mundo' }).first().click()
   await expect(page.getByRole('heading', { name: 'Hiragana' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Seleccionar actividad' })).toBeVisible()
+  await expect(page.getByText('Elegí cómo querés practicar.')).toBeVisible()
   await expect(page.getByRole('button', { name: /Construcción/ })).toBeVisible()
   await page.getByRole('button', { name: 'Volver a mundos' }).click()
 
