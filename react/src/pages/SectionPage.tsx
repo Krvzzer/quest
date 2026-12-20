@@ -73,6 +73,7 @@ export function SectionPage({ section, snapshot, engine }: {
       ["Respuestas correctas", snapshot.correctAnswers],
       ["Precisión global", snapshot.totalAnswers ? accuracy + "%" : "—"],
       ["Días activos consecutivos", snapshot.dailyStreak],
+      ["Mejor racha de días activos", snapshot.bestDailyStreak],
       ["Racha de aciertos actual", snapshot.currentStreak],
       ["Mejor racha de aciertos", snapshot.bestStreak],
       ["Sesiones registradas", snapshot.completedSessions],
