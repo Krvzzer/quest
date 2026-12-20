@@ -107,7 +107,7 @@ export function SectionPage({ section, snapshot, engine }: {
 
   return <section className="space-y-4">
     <header><h1 className="text-xl font-bold text-[#F4E3C4]">Biblioteca</h1><p className="mt-1 text-sm text-[#C0CCE0]">Consulta lecturas, significados y vocabulario del currículo de Nippon Quest.</p></header>
-    <label className="block"><span className="sr-only">Buscar en la biblioteca</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar japonés, lectura o significado…" className="h-12 w-full rounded-lg border border-[#405272] bg-[#17243C] px-4 text-base leading-normal text-[#F7F1F5] placeholder:text-[#AEB8D0] focus:border-[#EDA9C1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EDA9C1]/50" /></label>
+    <label className="block"><span className="sr-only">Buscar en la biblioteca</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar japonés, lectura o significado…" className="h-12 w-full rounded-lg border border-[#405272] bg-[#17243C] px-4 text-base leading-normal text-[#F7F1F5] placeholder:text-[#AEB8D0] focus:border-[#EDA9C1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EDA9C1]/50" /></label>
     <p className="text-xs text-[#AEB8D0]">{libraryEntries.length} resultados</p>
     {kanaEntries.length > 0 && <section aria-label="Kana" className="space-y-3"><div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">{kanaEntries.map(entry => renderEntry(entry, true))}</div></section>}
     {otherEntries.length > 0 && <section aria-label="Vocabulario y otros contenidos" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{otherEntries.map(entry => renderEntry(entry))}</section>}
