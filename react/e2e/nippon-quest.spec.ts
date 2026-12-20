@@ -271,7 +271,14 @@ test('avatar cancellation, invalid files, and storage failures preserve the prev
   await expect(page.getByRole('status')).toContainText('No se pudo abrir esta imagen')
   expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
 
-  const replacementDialog = await chooseAvatarImage(page, 'avatar-nuevo.svg', '#D6BD8A')
+  await page.getByRole('button', { name: 'Elegir imagen del dispositivo' }).click()
+  await page.locator('input[aria-label="Elegir imagen de perfil"]').setInputFiles({
+    name: 'avatar-nuevo.svg',
+    mimeType: 'image/svg+xml',
+    buffer: avatarSvg('#D6BD8A'),
+  })
+  const replacementDialog = page.getByRole('dialog', { name: 'Ajustar imagen' })
+  await expect(replacementDialog).toBeVisible()
   await page.evaluate(() => {
     const originalSetItem = Storage.prototype.setItem
     Storage.prototype.setItem = function (key, value) {
