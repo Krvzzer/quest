@@ -14,6 +14,7 @@ test('dashboard navigation, world activity selection, library search, and progre
   await openSection(page, isMobile, 'Aprender')
   await expect(page.getByRole('heading', { name: 'Aprender' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Practicar mundo' }).first()).toBeEnabled()
+  await expect(page.getByRole('region', { name: 'Mundos disponibles' })).toBeVisible()
   await expect(page.getByText('Disponible', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Bloqueado', { exact: true })).toHaveCount(0)
 
@@ -21,7 +22,10 @@ test('dashboard navigation, world activity selection, library search, and progre
   await expect(page.getByRole('region', { name: 'Seleccionar actividad' }).getByRole('heading', { name: 'Hiragana' })).toBeVisible()
   await expect(page.getByText('Elegí cómo querés practicar.')).toBeVisible()
   await expect(page.getByRole('button', { name: /Construcción/ })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Mundos disponibles' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Práctica japonesa' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Volver a mundos' }).click()
+  await expect(page.getByRole('region', { name: 'Mundos disponibles' })).toBeVisible()
 
   await openSection(page, isMobile, 'Biblioteca')
   await expect(page.getByRole('heading', { name: 'Biblioteca' })).toBeVisible()
@@ -120,4 +124,20 @@ test('Library browsing is available without search and loads the next page progr
   await search.fill('みず')
   await expect(page.getByText('水', { exact: true })).toBeVisible()
   await expect(page.getByRole('group', { name: /Registro de/ })).toHaveCount(0)
+})
+
+
+test('Library kana are grouped into the four script families', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await openSection(page, isMobile, 'Biblioteca')
+
+  for (let pageNumber = 0; pageNumber < 4; pageNumber += 1) {
+    const loadMore = page.getByRole('button', { name: /Cargar 48 más/ })
+    if (await loadMore.count()) await loadMore.click()
+  }
+
+  for (const family of ['Hiragana', 'Dakuten', 'Combinaciones', 'Katakana']) {
+    await expect(page.getByRole('heading', { name: family, exact: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: family }).locator('article').first()).toBeVisible()
+  }
 })
