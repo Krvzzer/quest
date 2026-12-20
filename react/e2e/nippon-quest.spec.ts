@@ -143,12 +143,14 @@ test('Library kana are grouped into the four script families', async ({ page, is
 })
 
 
-test('Survival timer ends the session when real session time expires', async ({ page }) => {
+test('Survival uses a progressive per-question window and ends the session when time expires', async ({ page }) => {
   await page.clock.install()
   await page.goto('/')
   await page.getByRole('button', { name: /Supervivencia/ }).click()
-  await expect(page.getByRole('timer')).toContainText('1:00')
-  await page.clock.fastForward(61_000)
+  const timer = page.getByRole('timer')
+  await expect(timer).toContainText('0:12')
+  await expect(timer).toHaveAttribute('data-window-ms', '12000')
+  await page.clock.fastForward(12_100)
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible()
 })
 
