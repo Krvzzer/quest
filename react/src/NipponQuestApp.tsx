@@ -11,13 +11,13 @@ export default function NipponQuestApp() {
   const [snapshot, setSnapshot] = useState<DashboardSnapshot>(() => engine.getDashboardSnapshotSync());
   const [activeSection, setActiveSection] = useState<AppSection>("home");
   const [notice, setNotice] = useState("");
-  const [sessionMode, setSessionMode] = useState<"mix" | "exam" | "survival" | "review" | null>(null);
+  const [sessionMode, setSessionMode] = useState<"mix" | "quick" | "read" | "build" | "combat" | "exam" | "survival" | "review" | null>(null);
   const [sessionWorld, setSessionWorld] = useState<number | "all">("all");
 
   const refresh = () => setSnapshot(engine.getDashboardSnapshotSync());
   useEffect(() => {
     const start = (event: Event) => {
-      const detail = (event as CustomEvent<{ mode: "mix" | "exam" | "survival" | "review"; world?: number | "all" }>).detail;
+      const detail = (event as CustomEvent<{ mode: "mix" | "quick" | "read" | "build" | "combat" | "exam" | "survival" | "review"; world?: number | "all" }>).detail;
       setSessionMode(detail.mode);
       setSessionWorld(detail.world ?? "all");
       setNotice("");
