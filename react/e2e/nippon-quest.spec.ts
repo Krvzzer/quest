@@ -72,10 +72,10 @@ test('Library shows natural kanji with hiragana readings and switches register p
   await expect(page.getByText('元気ですか？', { exact: true })).toBeVisible()
   await expect(page.getByText('げんきですか？', { exact: true })).toBeVisible()
   const flipTrack = page.locator('[class*="perspective"]').locator('div[class*="transform-style"]')
-  await expect(flipTrack).toHaveClass(/rotateY\\(180deg\\)/)
+  await expect(flipTrack).toHaveClass(/rotateY\(180deg\)/)
 
   await register.getByRole('button', { name: 'Cotidiano' }).click()
-  await expect(flipTrack).not.toHaveClass(/rotateY\\(180deg\\)/)
+  await expect(flipTrack).not.toHaveClass(/rotateY\(180deg\)/)
   await expect(register.getByRole('button', { name: 'Cotidiano' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('元気？', { exact: true })).toBeVisible()
   await expect(page.getByText('げんき？', { exact: true })).toBeVisible()
