@@ -14,6 +14,7 @@ export function load(){
           migrated.lastActiveDay=last;
           migrated.bestDailyStreak=Math.max(migrated.bestDailyStreak||0,migrated.dailyStreak);
         }
+        if(o.v<3)try{localStorage.setItem(KEY,JSON.stringify(migrated))}catch(e){}
         return st=migrated}
       localStorage.setItem(KEY+':corrupt',raw); // respaldo de datos inválidos
     }}catch(e){}
