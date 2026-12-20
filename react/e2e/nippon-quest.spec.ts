@@ -335,7 +335,7 @@ async function answerSurvivalQuestion(
   const prompt = (await card.locator("div.my-6").innerText()).trim();
   const instruction = (await card.locator("p").first().innerText()).trim();
 
-  if (instruction.startsWith("Ordená las palabras")) {
+  if (instruction.startsWith("Ordená las sílabas")) {
     const item = curriculumItems.find(
       (candidate) => candidate.kind === "word" &&
         candidate.es === prompt &&
@@ -440,6 +440,7 @@ test("a wrong Survival answer ends after its explanation and is not counted as c
 });
 
 test("Survival counters and history record only this isolated test session", async ({ page }) => {
+  await page.addInitScript(() => localStorage.clear());
   await page.goto("/");
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem("nippon:v1") || "{}"));
 
