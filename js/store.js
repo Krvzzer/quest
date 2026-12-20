@@ -5,7 +5,16 @@ export function load(){
   try{const raw=localStorage.getItem(KEY);
     if(raw){const o=JSON.parse(raw);
       if(o&&(o.v===1||o.v===2||o.v===3)&&o.items&&typeof o.items==='object'&&o.conf&&typeof o.conf==='object'&&Number.isFinite(o.xp)){if(o.v<3)try{localStorage.setItem(KEY+':v'+o.v+'backup',raw)}catch(e){} // respaldo íntegro antes de migrar
-        return st={...defaults(),...o,v:3}}
+        const migrated={...defaults(),...o,v:3};
+        if(!Number.isSafeInteger(o.dailyStreak)){
+          const days=[...new Set((migrated.hist||[]).map(h=>h.d).filter(Number.isSafeInteger))].sort((a,b)=>a-b);
+          let streak=0,last=null;for(const d of days){streak=last===null||d>last+1?1:d===last?streak:streak+1;last=d}
+          const td=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+          migrated.dailyStreak=last!==null&&last>=td-1?streak:0;
+          migrated.lastActiveDay=last;
+          migrated.bestDailyStreak=Math.max(migrated.bestDailyStreak||0,migrated.dailyStreak);
+        }
+        return st=migrated}
       localStorage.setItem(KEY+':corrupt',raw); // respaldo de datos inválidos
     }}catch(e){}
   return st=defaults();
