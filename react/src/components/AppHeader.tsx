@@ -6,18 +6,14 @@ const profileImageKey = "nippon-quest-profile-image-v1";
 const profileNameKey = "nippon-quest-display-name-v1";
 type HeaderPanel = "notifications" | "profile" | "settings" | null;
 
-const avatarPresets = [
-  { id: "kuru", label: "Kuru", color: "#D98B62", mark: "狐" },
-  { id: "sakura", label: "Sakura", color: "#D98DAF", mark: "桜" },
-  { id: "tsuki", label: "Tsuki", color: "#8298C4", mark: "月" },
-  { id: "matcha", label: "Matcha", color: "#8FAF83", mark: "茶" },
-  { id: "fuji", label: "Fuji", color: "#9C8BB8", mark: "富" },
-  { id: "washi", label: "Washi", color: "#C8B991", mark: "和" },
-] as const;
+const MAX_AVATAR_DATA_URL_LENGTH = 512 * 1024;
 
-function presetImage(color: string, mark: string) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#17243B"/></linearGradient></defs><rect width="256" height="256" rx="128" fill="url(#g)"/><circle cx="128" cy="128" r="94" fill="none" stroke="#F5ECDA" stroke-opacity=".5" stroke-width="3"/><text x="128" y="157" text-anchor="middle" font-family="sans-serif" font-size="100" font-weight="700" fill="#F5ECDA">${mark}</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+function readStoredProfileImage() {
+  try {
+    return localStorage.getItem(profileImageKey);
+  } catch {
+    return null;
+  }
 }
 
 function initialsFor(name: string) {
@@ -35,7 +31,7 @@ function getCropRegion(width: number, height: number, zoom: number, x: number, y
 
 export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
   const [panel, setPanel] = useState<HeaderPanel>(null);
-  const [profileImage, setProfileImage] = useState(() => localStorage.getItem(profileImageKey));
+  const [profileImage, setProfileImage] = useState(readStoredProfileImage);
   const [displayName, setDisplayName] = useState(() => localStorage.getItem(profileNameKey) || "Estudiante");
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(displayName);
@@ -56,6 +52,13 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
     let current = true;
     const image = new Image();
     image.onload = () => { if (current) setLoadedPhoto(image); };
+    image.onerror = () => {
+      if (!current) return;
+      setPendingPhoto(null);
+      setPhotoDialogOpen(false);
+      setPanel("profile");
+      setMessage("No se pudo abrir esta imagen. Elegí otro archivo compatible.");
+    };
     image.src = pendingPhoto;
     return () => { current = false; };
   }, [pendingPhoto]);
@@ -74,7 +77,7 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    if (file.type && !file.type.startsWith("image/")) {
       setMessage("Elige un archivo de imagen.");
       return;
     }
@@ -84,7 +87,10 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
     }
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result !== "string") return;
+      if (typeof reader.result !== "string") {
+        setMessage("No se pudo leer la imagen. Inténtalo de nuevo.");
+        return;
+      }
       setPendingPhoto(reader.result);
       setCropX(50);
       setCropY(50);
@@ -101,32 +107,43 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
     if (!pendingPhoto) return;
     const image = new Image();
     image.onload = () => {
-      const region = getCropRegion(image.naturalWidth, image.naturalHeight, cropZoom, cropX, cropY);
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 512;
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.drawImage(image, region.x, region.y, region.size, region.size, 0, 0, 512, 512);
-      const croppedImage = canvas.toDataURL("image/jpeg", 0.84);
       try {
+        const region = getCropRegion(image.naturalWidth, image.naturalHeight, cropZoom, cropX, cropY);
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Canvas no disponible");
+        context.fillStyle = "#10172B";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, region.x, region.y, region.size, region.size, 0, 0, 512, 512);
+        const croppedImage = canvas.toDataURL("image/jpeg", 0.84);
+        if (!croppedImage.startsWith("data:image/jpeg") || croppedImage.length > MAX_AVATAR_DATA_URL_LENGTH) {
+          throw new Error("Imagen demasiado grande para el almacenamiento local");
+        }
+
+        // setItem replaces only this key; on quota/security errors the previous value remains untouched.
         localStorage.setItem(profileImageKey, croppedImage);
         setProfileImage(croppedImage);
         setPendingPhoto(null);
         setPhotoDialogOpen(false);
         setMessage("");
       } catch {
-        setMessage("No se pudo guardar la imagen en este dispositivo.");
+        setMessage("No se pudo guardar la imagen. Tu avatar anterior sigue intacto.");
       }
     };
-    image.onerror = () => setMessage("No se pudo procesar la imagen. Inténtalo con otra.");
+    image.onerror = () => setMessage("No se pudo procesar la imagen. Tu avatar anterior sigue intacto.");
     image.src = pendingPhoto;
   };
 
   const removePhoto = () => {
-    localStorage.removeItem(profileImageKey);
-    setProfileImage(null);
-    setMessage("La foto se eliminó. Se muestran tus iniciales.");
+    try {
+      localStorage.removeItem(profileImageKey);
+      setProfileImage(null);
+      setMessage("Imagen personalizada eliminada. Se muestran tus iniciales.");
+    } catch {
+      setMessage("No se pudo restaurar el avatar. Tu imagen anterior sigue intacta.");
+    }
   };
 
   const saveName = () => {
@@ -158,10 +175,9 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
               <div className="min-w-0"><p className="text-[10px] uppercase tracking-[0.12em] text-[#9EACC4]">Perfil de estudiante</p><p className="truncate font-semibold text-[#F7F1F5]">{displayName}</p></div>
             </div>
             <div className="mt-3 grid gap-1">
-              <button type="button" onClick={() => { setPendingPhoto(presetImage(avatarPresets[0].color, avatarPresets[0].mark)); setCropX(50); setCropY(50); setCropZoom(1); setPhotoDialogOpen(true); setPanel(null); }} className="rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-[#263858]">Elegir avatar predeterminado</button>
-              <button type="button" onClick={() => fileInput.current?.click()} className="rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-[#263858]">Subir una foto</button>
-              {profileImage && <button type="button" onClick={removePhoto} className="rounded-md px-2.5 py-2 text-left text-[13px] text-[#D7B5C0] hover:bg-[#263858]">Volver al avatar predeterminado</button>}
-              <input ref={fileInput} type="file" accept="image/*" onChange={choosePhoto} className="sr-only" aria-label="Subir foto de perfil" />
+              <button type="button" onClick={() => fileInput.current?.click()} className="rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-[#263858]">Elegir imagen del dispositivo</button>
+              {profileImage && <button type="button" onClick={removePhoto} className="rounded-md px-2.5 py-2 text-left text-[13px] text-[#D7B5C0] hover:bg-[#263858]">Restaurar iniciales</button>}
+              <input ref={fileInput} type="file" accept="image/*" onChange={choosePhoto} className="sr-only" aria-label="Elegir imagen de perfil" />
               {editingName ? <form onSubmit={(event) => { event.preventDefault(); saveName(); }} className="mt-1 grid gap-2 rounded-md border border-[#344664] p-2">
                 <label htmlFor="profile-name" className="text-xs text-[#B8C5D9]">Nombre visible</label>
                 <input id="profile-name" value={nameDraft} onChange={(event) => setNameDraft(event.currentTarget.value)} maxLength={48} autoFocus className="rounded-md border border-[#435576] bg-[#101B31] px-2.5 py-2 text-sm text-[#F7F1F5] focus-visible:outline-2 focus-visible:outline-[#EDA9C1]" />
@@ -175,16 +191,12 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
       </div>
       {photoDialogOpen && pendingPhoto && <div className="fixed inset-0 z-[70] grid place-items-center bg-[#080F1D]/80 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setPhotoDialogOpen(false); setPendingPhoto(null); } }}>
         <section role="dialog" aria-modal="true" aria-labelledby="photo-dialog-title" className="w-full max-w-[390px] rounded-xl border border-[#344664] bg-[#17243B] p-5 shadow-2xl">
-          <div className="flex items-start justify-between gap-4"><div><h2 id="photo-dialog-title" className="text-lg font-semibold text-[#F7F1F5]">Elegir avatar</h2><p className="mt-1 text-sm leading-5 text-[#B8C5D9]">Elegí un diseño o ajustá tu propia imagen. Guardá cuando la vista previa esté lista.</p></div><button type="button" aria-label="Cancelar" onClick={() => { setPhotoDialogOpen(false); setPendingPhoto(null); }} className="grid size-8 shrink-0 place-items-center rounded-md text-[#C0CCE0] hover:bg-[#263858]">×</button></div>
-          <div className="mt-4 grid grid-cols-3 gap-2" aria-label="Avatares predeterminados">
-            {avatarPresets.map((preset) => <button key={preset.id} type="button" onClick={() => { setPendingPhoto(presetImage(preset.color, preset.mark)); setCropX(50); setCropY(50); setCropZoom(1); }} className="grid justify-items-center gap-1 rounded-lg border border-[#435576] bg-[#101B31] p-2 text-xs hover:border-[#EDA9C1] focus-visible:outline-2 focus-visible:outline-[#EDA9C1]">
-              <img src={presetImage(preset.color, preset.mark)} alt="" className="size-12 rounded-full" /><span>{preset.label}</span>
-            </button>)}
-          </div>
+          <div className="flex items-start justify-between gap-4"><div><h2 id="photo-dialog-title" className="text-lg font-semibold text-[#F7F1F5]">Ajustar imagen</h2><p className="mt-1 text-sm leading-5 text-[#B8C5D9]">Acomodá la imagen elegida desde tu dispositivo y guardá el recorte.</p></div><button type="button" aria-label="Cancelar" onClick={() => { setPhotoDialogOpen(false); setPendingPhoto(null); }} className="grid size-8 shrink-0 place-items-center rounded-md text-[#C0CCE0] hover:bg-[#263858]">×</button></div>
           <div className="my-5 flex justify-center"><div className="size-36 overflow-hidden rounded-full border-2 border-[#EDA9C1] bg-[#101B31]"><canvas ref={cropPreview} width={288} height={288} role="img" aria-label="Vista previa del recorte circular" className="size-full object-cover" /></div></div>
           <label className="grid gap-1.5 text-xs text-[#D7E0EF]">Zoom <input type="range" min="1" max="3" step="0.05" value={cropZoom} onChange={(event) => setCropZoom(Number(event.currentTarget.value))} className="accent-[#EDA9C1]" /></label>
           <label className="mt-3 grid gap-1.5 text-xs text-[#D7E0EF]">Horizontal <input type="range" min="0" max="100" value={cropX} onChange={(event) => setCropX(Number(event.currentTarget.value))} className="accent-[#EDA9C1]" /></label>
           <label className="mt-3 grid gap-1.5 text-xs text-[#D7E0EF]">Vertical <input type="range" min="0" max="100" value={cropY} onChange={(event) => setCropY(Number(event.currentTarget.value))} className="accent-[#EDA9C1]" /></label>
+          {message && <p role="status" className="mt-3 text-xs leading-4 text-[#EDA9C1]">{message}</p>}
           <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => { setPhotoDialogOpen(false); setPendingPhoto(null); }} className="rounded-md px-3 py-2 text-sm hover:bg-[#263858]">Cancelar</button><button type="button" onClick={savePhoto} className="rounded-md bg-[#EDA9C1] px-4 py-2 text-sm font-semibold text-[#172039] hover:bg-[#F4BED0]">Guardar avatar</button></div>
         </section>
       </div>}
