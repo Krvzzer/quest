@@ -184,3 +184,20 @@ test('progress distinguishes active-day streak from answer streak on compact mob
     await expect(progress.locator('article').nth(1)).toBeVisible()
   }
 })
+
+
+test('avatar gallery previews and saves a preset locally, with reset to default', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Perfil de/ }).click()
+  await page.getByRole('button', { name: 'Elegir avatar predeterminado' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Elegir avatar' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: /Sakura/ }).click()
+  await expect(dialog.getByRole('img', { name: 'Vista previa del recorte circular' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Guardar avatar' }).click()
+  await expect(page.getByRole('button', { name: /^Perfil de/ })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toContain('data:image/jpeg')
+  await page.getByRole('button', { name: /^Perfil de/ }).click()
+  await page.getByRole('button', { name: 'Volver al avatar predeterminado' }).click()
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBeNull()
+})
