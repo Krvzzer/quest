@@ -40,7 +40,7 @@ export function SectionPage({ section, snapshot, engine }: {
     </section>}
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {snapshot.worlds.map(world => <article key={world.id} className="rounded-lg border border-[#30415F] bg-[#17243C] p-4">
-        <div className="flex items-center justify-between"><span className="text-xs text-[#AEB8D0]">MUNDO {world.index}</span>{world.locked && <LockSimple aria-label="Mundo bloqueado" title="Mundo bloqueado" size={18} weight="bold" className="text-[#D6BD8A]" />}</div>
+        <div className="flex items-center justify-between"><span className="text-xs text-[#AEB8D0]">MUNDO {world.index}</span>{world.locked && <LockSimple aria-label="Mundo bloqueado" size={18} weight="bold" className="text-[#D6BD8A]" />}</div>
         <h2 className="mt-2 text-lg font-semibold">{world.title}</h2><p className="mt-1 min-h-10 text-sm text-[#C0CCE0]">{world.description}</p>
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full rounded-full bg-[#EDA9C1] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{width:`${world.completionPercent}%`}} /></div>
         <div className="mt-2 text-right text-xs text-[#C0CCE0]">{world.completionPercent}% dominado</div>
