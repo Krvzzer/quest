@@ -230,9 +230,9 @@ test('avatar accepts device images, crops, persists, replaces, and restores init
   const secondDialog = await chooseAvatarImage(page, 'captura-de-pantalla.svg', '#95BE72')
   await expect(secondDialog.getByRole('img', { name: 'Vista previa del recorte circular' })).toBeVisible()
   await secondDialog.getByRole('button', { name: 'Guardar avatar' }).click()
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toContain('data:image/jpeg')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).not.toBe(firstImage)
   const secondImage = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
-  expect(secondImage).not.toBe(firstImage)
+  expect(secondImage).toContain('data:image/jpeg')
 
   await page.reload()
   await expect(page.getByRole('button', { name: /^Perfil de/ }).locator('img')).toBeVisible()
@@ -252,7 +252,7 @@ test('avatar cancellation, invalid files, and storage failures preserve the prev
   const original = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
 
   const canceledDialog = await chooseAvatarImage(page, 'seleccion-cancelada.svg', '#D98DAF')
-  await canceledDialog.getByRole('button', { name: 'Cancelar', exact: true }).click()
+  await canceledDialog.getByRole('button', { name: 'Cancelar', exact: true }).last().click()
   expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
 
   await openProfile(page)
