@@ -74,8 +74,8 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
     <article className="rounded-xl border border-[#30415F] bg-[#17243C] p-5">
       <p className="text-sm text-[#C0CCE0]">{question.sub}</p>
       <div className="my-6 text-center text-4xl font-semibold text-[#F4E3C4]">{(question.big ?? question.it?.jp ?? "").replace(/<[^>]*>/g, "")}</div>
-      {question.opts?.length ? <div className="grid grid-cols-2 gap-2">
-        {question.opts.map((option, index) => <button key={index} disabled={Boolean(feedback)} onClick={() => submit(option)} className="rounded-lg border border-[#405272] bg-[#22334E] p-3 text-sm hover:border-[#EDA9C1] disabled:opacity-60">{option.label}</button>)}
+      {question.opts?.length ? <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {question.opts.map((option, index) => <button key={index} disabled={Boolean(feedback)} onClick={() => submit(option)} className="min-h-14 whitespace-normal break-words rounded-lg border border-[#526684] bg-[#22334E] px-4 py-3 text-center text-base font-medium leading-6 text-[#F5ECDA] transition-colors hover:border-[#EDA9C1] hover:bg-[#293D5B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] disabled:cursor-default disabled:opacity-70">{option.label}</button>)}
       </div> : question.mode === "build" ? <div className="space-y-4">
         <div className="min-h-12 rounded-lg border border-[#405272] p-3 text-center text-xl">{built.join(" ")}</div>
         <div className="flex flex-wrap justify-center gap-2">{(question.shuf ?? []).map((syllable, index) => <button key={index} disabled={Boolean(feedback)} onClick={() => setBuilt(current => [...current, syllable])} className="rounded-md bg-[#263956] px-3 py-2">{syllable}</button>)}</div>
