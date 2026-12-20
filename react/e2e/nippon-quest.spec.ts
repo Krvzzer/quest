@@ -411,9 +411,9 @@ test("Survival pauses during feedback and starts a full new window after Continu
   const timer = await startSurvival(page);
 
   await answerSurvivalQuestion(page, true);
-  const pausedDisplay = await timer.innerText();
+  const pausedDisplay = await timer.locator("strong").innerText();
   await page.clock.fastForward(5_000);
-  await expect(timer).toHaveText(pausedDisplay);
+  await expect(timer.locator("strong")).toHaveText(pausedDisplay);
   await continueSurvival(page);
   await expect(timer).toContainText("0:12");
 
@@ -442,6 +442,7 @@ test("a wrong Survival answer ends after its explanation and is not counted as c
 test("Survival counters and history record only this isolated test session", async ({ page }) => {
   await page.addInitScript(() => localStorage.clear());
   await page.goto("/");
+  await page.waitForFunction(() => localStorage.getItem("nippon:v1") !== null);
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem("nippon:v1") || "{}"));
 
   await page.getByRole("button", { name: /Supervivencia/ }).click();
@@ -455,6 +456,10 @@ test("Survival counters and history record only this isolated test session", asy
   await expect(page.getByRole("heading", { name: "Sesión terminada" })).toBeVisible();
   await expect(page.getByText("2 de 3 respuestas correctas")).toBeVisible();
 
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem("nippon:v1") || "{}");
+    return state.hist?.some((entry: { m?: string; n?: number; ok?: number }) => entry.m === "survival" && entry.n === 3 && entry.ok === 2);
+  });
   const after = await page.evaluate(() => JSON.parse(localStorage.getItem("nippon:v1") || "{}"));
   expect(after.tot - before.tot).toBe(3);
   expect(after.ok - before.ok).toBe(2);
