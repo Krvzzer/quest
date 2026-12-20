@@ -8,11 +8,11 @@ export function load(){
         const migrated={...defaults(),...o,v:3};
         if(!Number.isSafeInteger(o.dailyStreak)){
           const days=[...new Set((migrated.hist||[]).map(h=>h.d).filter(Number.isSafeInteger))].sort((a,b)=>a-b);
-          let streak=0,last=null;for(const d of days){streak=last===null||d>last+1?1:d===last?streak:streak+1;last=d}
+          let streak=0,last=null,best=0;for(const d of days){streak=last===null||d>last+1?1:d===last?streak:streak+1;best=Math.max(best,streak);last=d}
           const td=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
           migrated.dailyStreak=last!==null&&last>=td-1?streak:0;
           migrated.lastActiveDay=last;
-          migrated.bestDailyStreak=Math.max(migrated.bestDailyStreak||0,migrated.dailyStreak);
+          migrated.bestDailyStreak=Math.max(migrated.bestDailyStreak||0,best,migrated.dailyStreak);
         }
         if(o.v<3)try{localStorage.setItem(KEY,JSON.stringify(migrated))}catch(e){}
         return st=migrated}
@@ -81,11 +81,11 @@ export function importMerge(text,backup=true){
   (o.hist||[]).forEach(h=>{const key=[h.d,h.m,h.n,h.ok].join();if(!seen.has(key)){next.hist.push(h);seen.add(key)}});
   next.hist.sort((a,b)=>a.d-b.d);next.hist=next.hist.slice(-90);
   const mergedDays=[...new Set(next.hist.map(h=>h.d))].sort((a,b)=>a-b);
-  let derived=0,last=null;for(const d of mergedDays){derived=last===null||d>last+1?1:d===last?derived:derived+1;last=d}
+  let derived=0,last=null,bestDerived=0;for(const d of mergedDays){derived=last===null||d>last+1?1:d===last?derived:derived+1;bestDerived=Math.max(bestDerived,derived);last=d}
   const latestActiveDay=Math.max(next.lastActiveDay??-1,o.lastActiveDay??-1,last??-1);
   next.lastActiveDay=latestActiveDay>=0?latestActiveDay:null;
   next.dailyStreak=Math.max(next.dailyStreak??0,o.dailyStreak??0,derived);
-  next.bestDailyStreak=Math.max(next.bestDailyStreak??0,o.bestDailyStreak??0,next.dailyStreak);next.v=3;
+  next.bestDailyStreak=Math.max(next.bestDailyStreak??0,o.bestDailyStreak??0,next.dailyStreak,bestDerived);next.v=3;
   const a=isRecord(next.day)?next.day:(next.day={}),b=o.day;
   if(b&&b.d){if(!a.d||b.d>a.d)next.day=b;else if(b.d===a.d){for(const k of['correct','sessions','streak'])a[k]=Math.max(a[k]||0,b[k]||0);a.paid={...(isRecord(a.paid)?a.paid:{}),...(b.paid||{})}}}
   st=next;flush();return{items:n};
