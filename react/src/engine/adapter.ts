@@ -123,8 +123,8 @@ export function createNipponQuestAdapter(): NipponQuestEngineAdapter {
   return {
     getDashboardSnapshot: async () => getSnapshot(),
     getDashboardSnapshotSync: () => getSnapshot(),
-    startTraining: (world, mode = "mix") => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode, world: world ?? "all" } })),
-    startPractice: (mode) => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode } })),
+    startTraining: (world, mode = "mix") => { Engine.beginSession(); window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode, world: world ?? "all" } })); },
+    startPractice: (mode) => { Engine.beginSession(); window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode } })); },
     makeQuestion: (mode, world = "all") => Engine.makeQ(mode, world),
     gradeQuestion: (question, correct, pickedId) => {
       const conf = !correct && pickedId && question.it?.id ? `${question.it.id}>${pickedId}` : null;
