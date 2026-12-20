@@ -248,6 +248,10 @@ test('avatar cancellation, invalid files, and storage failures preserve the prev
   const original = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
   expect(original).toContain('data:image/jpeg')
 
+  const canceledDialog = await chooseAvatarImage(page, 'seleccion-cancelada.svg', '#D98DAF')
+  await canceledDialog.getByRole('button', { name: 'Cancelar', exact: true }).click()
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
+
   await openProfile(page)
   await page.locator('input[aria-label="Elegir imagen de perfil"]').evaluate((input) => {
     input.dispatchEvent(new Event('cancel'))
