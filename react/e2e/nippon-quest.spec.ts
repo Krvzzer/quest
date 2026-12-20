@@ -207,6 +207,7 @@ async function chooseAvatarImage(page: import('@playwright/test').Page, name: st
 
 test('avatar accepts device images, crops, persists, replaces, and restores initials without touching progress', async ({ page }) => {
   await page.goto('/')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon:v1'))).not.toBeNull()
   const progressBefore = await page.evaluate(() => localStorage.getItem('nippon:v1'))
 
   const firstDialog = await chooseAvatarImage(page, 'ilustracion-descargada.svg', '#C87996')
