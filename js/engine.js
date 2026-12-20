@@ -93,7 +93,7 @@ function mk(mode,w,kind){
   if(it.kind==='dlg'){const candidates=unl().flatMap(x=>x.items).filter(x=>x.kind==='dlg'&&x!==it),fresh=candidates.filter(x=>!recentDistractors.includes(x.id)),o=shuffle(fresh.length>=3?fresh:candidates);
     if(Math.random()<.5){rememberDistractors(o.slice(0,3));return{mode:'quick',it,big:sm(it.jp),sub:'¿Qué significa?',opts:shuffle([it,...o.slice(0,3)]).map(x=>({label:x.es,ok:x===it}))};}
     rememberDistractors(o.slice(0,3));return{mode:'quick',it,big:sm(it.jp),sub:'¿Qué respondés?',opts:shuffle([it,...o.slice(0,3)]).map(x=>({label:x.reply,ok:x===it}))}}
-  if(it.kind==='part'){const ps=shuffle([...'はがをのにでと'].filter(p=>p!==it.ans)).slice(0,3);
+  if(it.kind==='part'){const particlePool=[...'はがをのにでと'].filter(p=>p!==it.ans),freshParticles=particlePool.filter(p=>!recentDistractors.includes(p)),ps=shuffle(freshParticles.length>=3?freshParticles:particlePool).slice(0,3);rememberDistractors(ps.map(label=>({label})));
     return{mode:'quick',it,big:it.jp,sub:'¿Qué partícula falta?',opts:shuffle([it.ans,...ps]).map(p=>({label:p,ok:p===it.ans}))}}
   return{mode:'quick',it,big:it.jp,sub:it.kind==='word'?'¿Qué significa?':'¿Cómo se lee?',
     opts:shuffle([it,...distract(it,4)]).map(x=>({label:label(x),id:x.id,ok:x===it}))}}
