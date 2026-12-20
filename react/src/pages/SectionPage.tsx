@@ -122,3 +122,19 @@ export function SectionPage({ section, snapshot, engine }: {
       </>}
       {!compact && entry.note && <p className="mt-2 text-xs leading-5 text-[#AEB8D0]">{entry.note}</p>}
     </article>;
+  };
+
+  return <section className="space-y-4">
+    <header><h1 className="text-xl font-bold text-[#F4E3C4]">Biblioteca</h1><p className="mt-1 text-sm text-[#C0CCE0]">Consulta lecturas, significados y vocabulario del currículo de Nippon Quest.</p></header>
+    <label className="block"><span className="sr-only">Buscar en la biblioteca</span><input value={search} onChange={event => { setSearch(event.target.value); setVisibleCount(48); }} placeholder="Buscar japonés, lectura o significado…" className="h-12 w-full rounded-lg border border-[#405272] bg-[#17243C] px-4 text-base leading-normal text-[#F7F1F5] placeholder:text-[#AEB8D0] focus:border-[#EDA9C1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EDA9C1]/50" /></label>
+    <p aria-live="polite" className="text-xs text-[#AEB8D0]">{libraryEntries.length} entradas · {visibleEntries.length} visibles</p>
+    {kanaEntries.length > 0 && <section aria-label="Kana" className="space-y-3"><div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">{kanaEntries.map(entry => renderEntry(entry, true))}</div></section>}
+    {otherEntries.length > 0 && <section aria-label="Vocabulario y otros contenidos" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{otherEntries.map(entry => renderEntry(entry))}</section>}
+    {!libraryEntries.length && <p className="rounded-lg border border-[#30415F] bg-[#17243C] p-4 text-sm text-[#C0CCE0]">No encontré coincidencias.</p>}
+    {remainingEntries > 0 && <div className="flex flex-col items-center gap-2 pt-2">
+      <p className="text-center text-xs text-[#AEB8D0]">Mostrando {visibleEntries.length} de {libraryEntries.length} entradas.</p>
+      <button type="button" onClick={() => setVisibleCount(current => Math.min(current + 48, libraryEntries.length))} className="min-h-11 w-full rounded-lg border border-[#526684] bg-[#22334E] px-5 py-3 text-sm font-semibold text-[#F5ECDA] transition-colors hover:border-[#EDA9C1] hover:bg-[#293D5B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] sm:w-auto">Cargar 48 más ({remainingEntries} restantes)</button>
+    </div>}
+    {libraryEntries.length > 0 && remainingEntries === 0 && <p className="text-center text-xs text-[#AEB8D0]">Llegaste al final de la biblioteca.</p>}
+  </section>;
+}
