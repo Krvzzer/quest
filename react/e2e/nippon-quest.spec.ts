@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { WORLDS } from '../../js/data.js'
 
 async function openSection(page: import('@playwright/test').Page, isMobile: boolean, label: string) {
   if (isMobile) {
@@ -320,3 +321,156 @@ test('avatar cancellation, invalid files, and storage failures preserve the prev
   await expect(page.getByRole('button', { name: /^Perfil de/ }).locator('img')).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
 })
+
+
+// Survival helpers use only the visible question and the shared curriculum.
+// They never inspect React state or call engine methods to manufacture answers.
+const curriculumItems = WORLDS.flatMap((world) => world.items);
+
+async function answerSurvivalQuestion(
+  page: import("@playwright/test").Page,
+  correct = true,
+) {
+  const card = page.locator("article").last();
+  const prompt = (await card.locator("div.my-6").innerText()).trim();
+  const instruction = (await card.locator("p").first().innerText()).trim();
+
+  if (instruction.startsWith("Ordená las palabras")) {
+    const item = curriculumItems.find(
+      (candidate) => candidate.kind === "word" &&
+        candidate.es === prompt &&
+        instruction.includes(candidate.r[0]),
+    );
+    expect(item, "build question must resolve to a real curriculum word").toBeTruthy();
+    const syllables = correct ? item!.syl : [...item!.syl].reverse();
+    for (const syllable of syllables) {
+      await card.getByRole("button", { name: syllable, exact: true }).first().click();
+    }
+    await card.getByRole("button", { name: "Comprobar", exact: true }).click();
+  } else if (instruction === "Escribí la lectura en romaji") {
+    const syllables = Array.from(prompt);
+    const answer = syllables.map((character) =>
+      curriculumItems.find((candidate) => candidate.kind === "kana" && candidate.jp === character)?.r[0] ?? "",
+    ).join("");
+    expect(answer, "reading question must resolve through real kana curriculum entries").not.toBe("");
+    await card.getByRole("textbox").fill(correct ? answer : "nq-e2e-invalid");
+    await card.getByRole("button", { name: "Comprobar", exact: true }).click();
+  } else {
+    let expectedLabel: string;
+    if (instruction === "¿Cuál de estos es?") {
+      const item = curriculumItems.find((candidate) => candidate.r?.[0] === prompt);
+      expect(item, "combat question must resolve to a real curriculum entry").toBeTruthy();
+      expectedLabel = item!.jp;
+    } else {
+      const item = curriculumItems.find((candidate) => candidate.jp === prompt);
+      expect(item, "choice question must resolve to a real curriculum entry").toBeTruthy();
+      expectedLabel = instruction === "¿Qué significa?" ? item!.es : item!.r[0];
+    }
+
+    const optionButtons = card.getByRole("button");
+    const labels = (await optionButtons.allTextContents()).map((label) => label.trim());
+    const selectedLabel = correct
+      ? expectedLabel
+      : labels.find((label) => label && label !== expectedLabel);
+    expect(selectedLabel, "question must expose a distinct answer option").toBeTruthy();
+    await card.getByRole("button", { name: selectedLabel!, exact: true }).click();
+  }
+
+  await expect(card.getByText(correct ? /¡Correcto!/ : /No exactamente\./)).toBeVisible();
+}
+
+async function continueSurvival(page: import("@playwright/test").Page, finishing = false) {
+  await page.getByRole("button", {
+    name: finishing ? "Ver resultados" : "Continuar",
+    exact: true,
+  }).click();
+}
+
+async function startSurvival(page: import("@playwright/test").Page) {
+  await page.clock.install();
+  await page.goto("/");
+  await page.getByRole("button", { name: /Supervivencia/ }).click();
+  const timer = page.getByRole("timer");
+  await expect(timer).toHaveAttribute("data-window-ms", "12000");
+  return timer;
+}
+
+test("Survival shortens its window every three correct curriculum answers and never drops below six seconds", async ({ page }) => {
+  test.setTimeout(60_000);
+  const timer = await startSurvival(page);
+
+  for (let correctCount = 1; correctCount <= 39; correctCount += 1) {
+    await answerSurvivalQuestion(page, true);
+    await continueSurvival(page);
+    const expectedWindow = Math.max(6_000, 12_000 - Math.floor(correctCount / 3) * 500);
+    await expect(timer).toHaveAttribute("data-window-ms", String(expectedWindow));
+  }
+});
+
+test("Survival pauses during feedback and starts a full new window after Continue", async ({ page }) => {
+  const timer = await startSurvival(page);
+
+  await answerSurvivalQuestion(page, true);
+  const pausedDisplay = await timer.innerText();
+  await page.clock.fastForward(5_000);
+  await expect(timer).toHaveText(pausedDisplay);
+  await continueSurvival(page);
+  await expect(timer).toContainText("0:12");
+
+  await answerSurvivalQuestion(page, true);
+  await continueSurvival(page);
+  await page.clock.fastForward(4_000);
+  await expect(timer).toContainText("0:08");
+
+  await answerSurvivalQuestion(page, true);
+  await continueSurvival(page);
+  await expect(timer).toHaveAttribute("data-window-ms", "11500");
+  await expect(timer).toContainText("0:11");
+  await page.clock.fastForward(11_600);
+  await expect(page.getByRole("heading", { name: "Sesión terminada" })).toBeVisible();
+});
+
+test("a wrong Survival answer ends after its explanation and is not counted as correct", async ({ page }) => {
+  await startSurvival(page);
+  await answerSurvivalQuestion(page, false);
+  await expect(page.getByText("No exactamente.", { exact: false })).toBeVisible();
+  await continueSurvival(page, true);
+  await expect(page.getByRole("heading", { name: "Sesión terminada" })).toBeVisible();
+  await expect(page.getByText("0 de 1 respuestas correctas")).toBeVisible();
+});
+
+test("Survival counters and history record only this isolated test session", async ({ page }) => {
+  await page.goto("/");
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem("nippon:v1") || "{}"));
+
+  await page.getByRole("button", { name: /Supervivencia/ }).click();
+  await answerSurvivalQuestion(page, true);
+  await continueSurvival(page);
+  await answerSurvivalQuestion(page, true);
+  await continueSurvival(page);
+  await answerSurvivalQuestion(page, false);
+  await continueSurvival(page, true);
+
+  await expect(page.getByRole("heading", { name: "Sesión terminada" })).toBeVisible();
+  await expect(page.getByText("2 de 3 respuestas correctas")).toBeVisible();
+
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem("nippon:v1") || "{}"));
+  expect(after.tot - before.tot).toBe(3);
+  expect(after.ok - before.ok).toBe(2);
+  expect(after.hist.length - before.hist.length).toBe(1);
+  expect(after.hist.at(-1)).toMatchObject({ m: "survival", n: 3, ok: 2 });
+});
+
+test("leaving Survival does not leak its timer into the existing mixed-training flow", async ({ page }) => {
+  await startSurvival(page);
+  await answerSurvivalQuestion(page, false);
+  await continueSurvival(page, true);
+  await page.getByRole("button", { name: "Volver al inicio" }).click();
+
+  await page.getByRole("button", { name: "Entrenar", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Práctica japonesa" })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await page.clock.fastForward(15_000);
+  await expect(page.getByRole("heading", { name: "Práctica japonesa" })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveCount(0);
+});
