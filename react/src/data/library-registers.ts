@@ -75,4 +75,12 @@ export const LIBRARY_REGISTER_ENTRIES: Record<string, LibraryRegisterEntry> = {
     japanese: "水",
     reading: "みず",
   },
+  "w:いえ": { japanese: "家", reading: "いえ" },
+  "w:ねこ": { japanese: "猫", reading: "ねこ" },
+  "w:いぬ": { japanese: "犬", reading: "いぬ" },
+  "w:ほん": { japanese: "本", reading: "ほん" },
+  "w:やま": { japanese: "山", reading: "やま" },
+  "w:さくら": { japanese: "桜", reading: "さくら" },
+  "w:よる": { japanese: "夜", reading: "よる" },
+  "w:にほん": { japanese: "日本", reading: "にほん" },
 };
