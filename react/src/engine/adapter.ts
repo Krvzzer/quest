@@ -26,7 +26,7 @@ export interface EngineQuestion {
 export interface NipponQuestEngineAdapter {
   getDashboardSnapshot(): Promise<DashboardSnapshot>;
   getDashboardSnapshotSync(): DashboardSnapshot;
-  startTraining(world?: number): void;
+  startTraining(world?: number, mode?: "mix" | "quick" | "read" | "build" | "combat"): void;
   startPractice(mode: "exam" | "survival" | "review"): void;
   makeQuestion(mode: string, world?: number | "all"): EngineQuestion;
   gradeQuestion(question: EngineQuestion, correct: boolean, pickedId?: string): number;
@@ -85,7 +85,7 @@ export function createNipponQuestAdapter(): NipponQuestEngineAdapter {
   return {
     getDashboardSnapshot: async () => getSnapshot(),
     getDashboardSnapshotSync: () => getSnapshot(),
-    startTraining: (world) => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode: "mix", world: world ?? "all" } })),
+    startTraining: (world, mode = "mix") => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode, world: world ?? "all" } })),
     startPractice: (mode) => window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode } })),
     makeQuestion: (mode, world = "all") => Engine.makeQ(mode, world),
     gradeQuestion: (question, correct, pickedId) => {
