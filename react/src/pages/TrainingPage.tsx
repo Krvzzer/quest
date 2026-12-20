@@ -67,7 +67,7 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
 
   return <section className="mx-auto max-w-2xl space-y-4">
     <header className="flex items-center justify-between">
-      <div><p className="text-xs text-[#AEB8D0]">{mode === "exam" ? "Examen" : mode === "survival" ? "Supervivencia" : mode === "review" ? "Repaso" : "Entrenamiento"}</p><h1 className="text-xl font-bold text-[#F4E3C4]">Práctica japonesa</h1></div>
+      <div><p className="text-xs text-[#AEB8D0]">{mode === "exam" ? "Examen" : mode === "survival" ? "Supervivencia" : mode === "review" ? "Repaso" : mode === "quick" ? "Respuesta rápida" : mode === "read" ? "Lectura" : mode === "build" ? "Construcción" : mode === "combat" ? "Combate" : "Entrenamiento"}</p><h1 className="text-xl font-bold text-[#F4E3C4]">Práctica japonesa</h1></div>
       <button onClick={() => finish()} className="rounded-md border border-[#405272] px-3 py-2 text-sm">Terminar</button>
     </header>
     <div className="h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full bg-[#EDA9C1] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${Math.min(100, count / target * 100)}%` }} /></div>
