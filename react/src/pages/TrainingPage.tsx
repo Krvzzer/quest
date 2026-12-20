@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { EngineQuestion, NipponQuestEngineAdapter } from "../engine/adapter";
 
-type SessionMode = "mix" | "exam" | "survival" | "review";
+type SessionMode = "mix" | "quick" | "read" | "build" | "combat" | "exam" | "survival" | "review";
 const engineMode = (mode: SessionMode) => mode === "exam" ? "quick" : mode === "survival" ? "mix" : mode === "review" ? "mix" : mode;
 
 export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQuestEngineAdapter; mode: SessionMode; world: number | "all"; onExit: () => void }) {
@@ -70,7 +70,7 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
       <div><p className="text-xs text-[#AEB8D0]">{mode === "exam" ? "Examen" : mode === "survival" ? "Supervivencia" : mode === "review" ? "Repaso" : "Entrenamiento"}</p><h1 className="text-xl font-bold text-[#F4E3C4]">Práctica japonesa</h1></div>
       <button onClick={() => finish()} className="rounded-md border border-[#405272] px-3 py-2 text-sm">Terminar</button>
     </header>
-    <div className="h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full bg-[#EDA9C1]" style={{ width: `${Math.min(100, count / target * 100)}%` }} /></div>
+    <div className="h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full bg-[#EDA9C1] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${Math.min(100, count / target * 100)}%` }} /></div>
     <article className="rounded-xl border border-[#30415F] bg-[#17243C] p-5">
       <p className="text-sm text-[#C0CCE0]">{question.sub}</p>
       <div className="my-6 text-center text-4xl font-semibold text-[#F4E3C4]">{(question.big ?? question.it?.jp ?? "").replace(/<[^>]*>/g, "")}</div>
@@ -79,7 +79,7 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
       </div> : question.mode === "build" ? <div className="space-y-4">
         <div className="min-h-12 rounded-lg border border-[#405272] p-3 text-center text-xl">{built.join(" ")}</div>
         <div className="flex flex-wrap justify-center gap-2">{(question.shuf ?? []).map((syllable, index) => <button key={index} disabled={Boolean(feedback)} onClick={() => setBuilt(current => [...current, syllable])} className="rounded-md bg-[#263956] px-3 py-2">{syllable}</button>)}</div>
-        <div className="flex gap-2"><button disabled={Boolean(feedback)} onClick={() => setBuilt([])} className="rounded-md border border-[#405272] px-3 py-2 text-sm">Borrar</button><button disabled={Boolean(feedback)} onClick={() => submit()} className="rounded-md bg-[#EDA9C1] px-4 py-2 font-semibold text-[#172039]">Comprobar</button></div>
+        <div className="flex gap-2"><button disabled={Boolean(feedback)} onClick={() => setBuilt([])} className="rounded-md border border-[#405272] px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40">Borrar</button><button disabled={Boolean(feedback)} onClick={() => submit()} className="rounded-md bg-[#EDA9C1] px-4 py-2 font-semibold text-[#172039] disabled:cursor-not-allowed disabled:opacity-40">Comprobar</button></div>
       </div> : <form onSubmit={event => { event.preventDefault(); submit(); }} className="flex gap-2">
         <input value={answer} onChange={event => setAnswer(event.target.value)} disabled={Boolean(feedback)} className="min-w-0 flex-1 rounded-md border border-[#405272] bg-[#101B31] px-3 py-2" placeholder="Escribí tu respuesta" />
         <button disabled={Boolean(feedback)} className="rounded-md bg-[#EDA9C1] px-4 py-2 font-semibold text-[#172039]">Comprobar</button>
