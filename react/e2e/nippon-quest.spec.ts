@@ -93,4 +93,8 @@ test('Library shows natural kanji with hiragana readings and switches register p
   await expect(page.getByText('水', { exact: true })).toBeVisible()
   await expect(page.getByText('みず', { exact: true })).toBeVisible()
   await expect(page.getByRole('group', { name: /Registro de/ })).toHaveCount(0)
+
+  await search.fill('nihon')
+  await expect(page.getByText('日本', { exact: true })).toBeVisible()
+  await expect(page.getByText('にほん', { exact: true })).toBeVisible()
 })
