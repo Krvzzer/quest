@@ -1,5 +1,5 @@
 :root {
-  font-family: Inter, "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  font-family: Inter, "Noto Sans JP Variable", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
   color: #f5ecda;
   background: #10172b;
   font-synthesis: none;
@@ -20,7 +20,7 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
-  font-family: Inter, "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  font-family: Inter, "Noto Sans JP Variable", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
 }
 
 body {
@@ -44,5 +44,5 @@ button {
 /* Japanese glyphs use the explicitly loaded Noto Sans JP; Latin text stays on Inter. */
 :lang(ja),
 [lang="ja"] {
-  font-family: "Noto Sans JP", sans-serif;
+  font-family: "Noto Sans JP Variable", sans-serif;
 }
