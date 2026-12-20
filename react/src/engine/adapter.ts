@@ -18,6 +18,7 @@ export interface LibraryEntry {
   world: string;
   japanese: string;
   reading: string;
+  romaji?: string;
   meaning: string;
   kind: string;
   note: string;
@@ -56,6 +57,15 @@ function initialize() {
 }
 const modeLabel: Record<string, string> = { mix: "Entrenamiento", quick: "Rápido", read: "Lectura", build: "Construcción", combat: "Combate", exam: "Examen", survival: "Supervivencia", review: "Repaso" };
 
+function toHiragana(value: string): string {
+  return Array.from(value, character => {
+    const codePoint = character.codePointAt(0) ?? 0;
+    return codePoint >= 0x30a1 && codePoint <= 0x30f6
+      ? String.fromCodePoint(codePoint - 0x60)
+      : character;
+  }).join("");
+}
+
 export function getSnapshot(): DashboardSnapshot {
   initialize();
   const state = get();
@@ -85,7 +95,8 @@ export function getSnapshot(): DashboardSnapshot {
         id: item.id,
         world: world.n,
         japanese: registerEntry?.japanese ?? item.jp,
-        reading: registerEntry?.reading ?? item.r?.[0] ?? "",
+        reading: registerEntry?.reading ?? (item.kind === "kana" ? item.r?.[0] ?? "" : toHiragana(item.jp)),
+        romaji: item.r?.[0] ?? "",
         meaning: item.es ?? item.note ?? "",
         kind: item.kind,
         note: item.note ?? "",
