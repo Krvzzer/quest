@@ -278,6 +278,21 @@ test('avatar cancellation, invalid files, and storage failures preserve the prev
   await expect(page.getByRole('status')).toContainText('No se pudo abrir esta imagen')
   expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
 
+  await page.evaluate(() => {
+    FileReader.prototype.readAsDataURL = function () {
+      queueMicrotask(() => this.dispatchEvent(new ProgressEvent('error')))
+    }
+  })
+  await page.getByRole('button', { name: 'Elegir imagen del dispositivo' }).click()
+  await page.locator('input[aria-label="Elegir imagen de perfil"]').setInputFiles({
+    name: 'lectura-fallida.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('archivo de prueba'),
+  })
+  await expect(page.getByRole('status')).toContainText('No se pudo abrir la imagen')
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
+  await page.reload()
+
   await page.getByRole('button', { name: 'Elegir imagen del dispositivo' }).click()
   await page.locator('input[aria-label="Elegir imagen de perfil"]').setInputFiles({
     name: 'avatar-nuevo.svg',
