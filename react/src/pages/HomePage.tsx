@@ -48,7 +48,7 @@ function DailyProgress({ snapshot, engine }: { snapshot: DashboardSnapshot; engi
       <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#493B35]">
         <svg viewBox="0 0 32 36" className="h-7 w-6" fill="none"><path d="M17.4 2.5c.8 5.4-1.8 7.3-3.7 9.7-1.1-1.4-1.3-2.8-.8-4.3C8.8 11.2 5.7 15.7 5.7 21a10.3 10.3 0 0 0 20.6 0c0-6.7-4.2-13.2-8.9-18.5Z" fill="#E87938"/><path d="M17 15.1c.2 2.8-2.3 4.4-3.7 6.3-1.1 1.4-1.5 2.5-1.5 4a4.5 4.5 0 0 0 9 0c0-3.4-1.6-6.8-3.8-10.3Z" fill="#FFC56D"/><path d="M16.6 22.1c.2 1.3-.9 2.1-1.4 3.1-.4.7-.5 1.2-.5 1.8a1.9 1.9 0 0 0 3.8 0c0-1.6-.8-3.2-1.9-4.9Z" fill="#FFF0C2"/></svg>
       </span>
-      <span>Racha de aciertos: {snapshot.currentStreak}</span>
+      <span className="flex flex-col"><span>Racha de días activos: {snapshot.dailyStreak}</span><span className="text-[11px] text-[#C0CCE0]">Aciertos seguidos en sesión: {snapshot.currentStreak}</span></span>
     </div>
     <h3 className="mb-3 mt-4 text-[13px] font-semibold">Objetivos diarios</h3>
     <div className="space-y-3">
