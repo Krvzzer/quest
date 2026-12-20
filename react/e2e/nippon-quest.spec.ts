@@ -211,9 +211,12 @@ test('avatar accepts device images, crops, persists, replaces, and restores init
 
   const firstDialog = await chooseAvatarImage(page, 'ilustracion-descargada.svg', '#C87996')
   await expect(firstDialog.getByRole('img', { name: 'Vista previa del recorte circular' })).toBeVisible()
-  const zoom = firstDialog.locator('input[type="range"]').nth(0)
-  await zoom.focus()
-  await zoom.press('ArrowRight')
+  const cropControls = firstDialog.locator('input[type="range"]')
+  for (const index of [0, 1, 2]) {
+    const control = cropControls.nth(index)
+    await control.focus()
+    await control.press('ArrowRight')
+  }
   await firstDialog.getByRole('button', { name: 'Guardar avatar' }).click()
 
   const firstImage = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
