@@ -6,11 +6,11 @@ const engineMode = (mode: SessionMode) => mode === "exam" ? "quick" : mode === "
 
 export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQuestEngineAdapter; mode: SessionMode; world: number | "all"; onExit: () => void }) {
   const target = mode === "exam" ? 20 : mode === "survival" ? 999 : 10;
-  const survivalDurationMs = mode === "survival" ? Math.max(6_000, 12_000 - Math.floor(correctCount / 3) * 500) : 0;
   const [remainingMs, setRemainingMs] = useState(survivalDurationMs);
   const [question, setQuestion] = useState<EngineQuestion>(() => engine.makeQuestion(engineMode(mode), world));
   const [count, setCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+  const survivalDurationMs = mode === "survival" ? Math.max(6_000, 12_000 - Math.floor(correctCount / 3) * 500) : 0;
   const [answer, setAnswer] = useState("");
   const [built, setBuilt] = useState<string[]>([]);
   const [feedback, setFeedback] = useState("");
