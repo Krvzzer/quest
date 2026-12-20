@@ -158,7 +158,8 @@ export function AppHeader({ snapshot }: { snapshot: DashboardSnapshot }) {
               <div className="min-w-0"><p className="text-[10px] uppercase tracking-[0.12em] text-[#9EACC4]">Perfil de estudiante</p><p className="truncate font-semibold text-[#F7F1F5]">{displayName}</p></div>
             </div>
             <div className="mt-3 grid gap-1">
-              <button type="button" onClick={() => fileInput.current?.click()} className="rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-[#263858]">{profileImage ? "Cambiar avatar o foto" : "Elegir avatar o subir foto"}</button>
+              <button type="button" onClick={() => { setPendingPhoto(presetImage(avatarPresets[0].color, avatarPresets[0].mark)); setCropX(50); setCropY(50); setCropZoom(1); setPhotoDialogOpen(true); setPanel(null); }} className="rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-[#263858]">Elegir avatar predeterminado</button>
+              <button type="button" onClick={() => fileInput.current?.click()} className="rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-[#263858]">Subir una foto</button>
               {profileImage && <button type="button" onClick={removePhoto} className="rounded-md px-2.5 py-2 text-left text-[13px] text-[#D7B5C0] hover:bg-[#263858]">Volver al avatar predeterminado</button>}
               <input ref={fileInput} type="file" accept="image/*" onChange={choosePhoto} className="sr-only" aria-label="Subir foto de perfil" />
               {editingName ? <form onSubmit={(event) => { event.preventDefault(); saveName(); }} className="mt-1 grid gap-2 rounded-md border border-[#344664] p-2">
