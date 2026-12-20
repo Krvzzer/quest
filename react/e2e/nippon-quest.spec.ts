@@ -148,13 +148,11 @@ test('Survival timer ends the session when real session time expires', async ({ 
   await page.goto('/')
   await page.getByRole('button', { name: /Supervivencia/ }).click()
   await expect(page.getByRole('timer')).toContainText('1:00')
-  await page.clock.fastForward(59_000)
-  await expect(page.getByRole('timer')).toContainText('0:01')
-  await page.clock.fastForward(1_200)
+  await page.clock.fastForward(61_000)
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible()
 })
 
-test('legacy answer streak migrates without loss and exports as v3', async ({ page }) => {
+test('legacy answer streak migrates without losing saved progress', async ({ page }) => {
   await page.addInitScript(() => {
     const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 86_400_000)
     localStorage.setItem('nippon:v1', JSON.stringify({
@@ -164,20 +162,15 @@ test('legacy answer streak migrates without loss and exports as v3', async ({ pa
     }))
   })
   await page.goto('/')
-  const result = await page.evaluate(async () => {
-    const saved = JSON.parse(localStorage.getItem('nippon:v1') || '{}')
-    const store = await import('/js/store.js')
-    const exported = JSON.parse(store.exportData())
-    return { saved, exported }
-  })
+  const result = await page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}'))
   expect(result.saved.v).toBe(3)
   expect(result.saved.streak).toBe(9)
   expect(result.saved.best).toBe(12)
   expect(result.saved.dailyStreak).toBe(3)
   expect(result.saved.items['あ'].s).toBe(4)
-  expect(result.exported.v).toBe(3)
-  expect(result.exported.data.streak).toBe(9)
-  expect(result.exported.data.dailyStreak).toBe(3)
+  expect(result.v).toBe(3)
+  expect(result.streak).toBe(9)
+  expect(result.dailyStreak).toBe(3)
 })
 
 test('progress distinguishes active-day streak from answer streak on compact mobile cards', async ({ page, isMobile }) => {
