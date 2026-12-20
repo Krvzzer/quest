@@ -14,7 +14,9 @@ export const xpIn=x=>{const L=level(x),a=40*(L-1)**2,b=40*L*L;return (x-a)/(b-a)
 // Estado inicial: hiragana base dominado, が行 conocida.
 export function seed(){const S=get();if(!S.seeded)seed0(S);migrate(S)}
 // Migración v1→v2: conserva mundos ya abiertos y asigna fecha de repaso a lo ya dominado
-function migrate(S){if(S.migrated)return;const td=today();
+function migrate(S){const td=today();
+  if(!Number.isSafeInteger(S.dailyStreak)){const days=[...new Set((S.hist||[]).map(h=>h.d).filter(Number.isSafeInteger))].sort((a,b)=>a-b);let streak=0,last=null;for(const d of days){streak=last===null||d>last+1?1:d===last?streak:streak+1;last=d}S.dailyStreak=last!==null&&last>=td-1?streak:0;S.lastActiveDay=last;S.bestDailyStreak=Math.max(S.bestDailyStreak||0,S.dailyStreak)}
+  if(S.migrated)return;
   Object.values(S.items).forEach(r=>{if(r.d===undefined&&r.s>=4)r.d=td+INT[r.s]});
   WORLDS.forEach(w=>{if(w.id>1&&frac(WORLDS[w.id-2],3)>=.8)S.open[w.id]=1});S.migrated=true;save()}
 function seed0(S){
@@ -39,6 +41,8 @@ const cb=id=>Object.entries(get().conf).reduce((t,[k,n])=>k.split('>').includes(
 // Menos dominio, errores, confusiones y repaso vencido => más peso. Lo dominado y no vencido casi no sale. La lentitud solo suma un poco (nunca define el dominio).
 const wt=i=>{const r=rec(i.id),dv=(r.d??0)<=today();return 1+(5-r.s)*1.5+Math.min(cb(i.id),5)*1.5+(r.ok+r.ko===0?2:0)+(r.s>=3&&dv?2:0)-(r.s>=3&&!dv?.8:0)+(r.t>6000?1:0)};
 const recent=[];
+const recentDistractors=[];
+const rememberDistractors=items=>{items.forEach(i=>{const key=i.id??i.label;if(key!==undefined&&!recentDistractors.includes(key)){recentDistractors.push(key);if(recentDistractors.length>16)recentDistractors.shift()}})};
 export function pick(items,avoid=[]){
   let c=items.filter(i=>!recent.includes(i.id)&&!avoid.includes(i.id));if(!c.length)c=items;
   let x=Math.random()*c.reduce((t,i)=>t+wt(i),0),it=c[c.length-1];
@@ -54,16 +58,20 @@ export function poolFor(w,kind){
 const label=x=>x.kind==='word'?x.es:x.r[0];
 const script=id=>/^[ぁ-ゟ]/.test(id);
 function distract(it,n){
-  let d=[];
-  if(it.kind==='kana'){d=shuffle(sim(it.id)).slice(0,2);
-    d=d.concat(shuffle(allK().filter(x=>x.id!==it.id&&script(x.id)===script(it.id)))).filter(x=>label(x)!==label(it)).filter((x,i,a)=>a.findIndex(y=>label(y)===label(x))===i).slice(0,n-1)}
-  else d=shuffle(unl().flatMap(w=>w.items).filter(x=>x.kind===it.kind&&x.id!==it.id&&label(x)!==label(it))).slice(0,n-1);
-  return d}
+  const pool=it.kind==='kana'?allK().filter(x=>script(x.id)===script(it.id)):unl().flatMap(w=>w.items).filter(x=>x.kind===it.kind);
+  const eligible=pool.filter(x=>x.id!==it.id&&label(x)!==label(it));
+  const fresh=eligible.filter(x=>!recentDistractors.includes(x.id));
+  const similar=it.kind==='kana'?shuffle(sim(it.id).filter(x=>fresh.some(y=>y.id===x.id))):[];
+  const ranked=similar.concat(shuffle(fresh));
+  const result=ranked.filter((x,i,a)=>a.findIndex(y=>label(y)===label(x))===i).slice(0,n-1);
+  const fallback=result.length<n-1?shuffle(eligible.filter(x=>!result.some(y=>y.id===x.id))).filter((x,i,a)=>a.findIndex(y=>label(y)===label(x))===i).slice(0,n-1-result.length):[];
+  const chosen=[...result,...fallback];rememberDistractors(chosen);return chosen
+}
 const vr=a=>a.reduce((acc,i)=>acc.flatMap(p=>i.r.map(r=>p+r)),['']);
 export const norm=s=>s.toLowerCase().replace(/[\s'\-]/g,'');
 
 const sm=t=>`<span style="display:block;font-size:clamp(1.6rem,6vw,2.6rem)">${t}</span>`;
-export function makeQ(mode,w,kind){const q=mk(mode,w,kind);curMode=q.mode;t0=Date.now();return q}
+export function makeQ(mode,w,kind){const q=mk(mode,w,kind);if(q.opts)rememberDistractors(q.opts.filter(x=>!x.ok).map(x=>({id:x.id??x.label,label:x.label})));curMode=q.mode;t0=Date.now();return q}
 function mk(mode,w,kind){
   if(w===6){if(mode==='mix')mode=Math.random()<.65?'quick':'build';else if(mode==='read'||mode==='combat')mode='quick'}
   if(mode==='mix'){const r=Math.random();mode=topConf().length&&r<.25?'combat':r<.6?'quick':r<.85?'read':'build'}
@@ -82,14 +90,15 @@ function mk(mode,w,kind){
     if(it.kind==='kana'){const s=rec(it.id).s,L=s>=4?3:s>=3?2:1,ks=pool.filter(i=>i.kind==='kana');for(let k=1;k<L&&ks.length>1;k++)its.push(pick(ks))}
     return{mode:'read',it,its,big:its.map(i=>i.jp).join(''),sub:'Escribí la lectura en romaji',ans:vr(its)}}
   const it=pick(poolFor(w,kind));
-  if(it.kind==='dlg'){const o=shuffle(unl().flatMap(x=>x.items).filter(x=>x.kind==='dlg'&&x!==it));
-    if(Math.random()<.5)return{mode:'quick',it,big:sm(it.jp),sub:'¿Qué significa?',opts:shuffle([it,...o.slice(0,3)]).map(x=>({label:x.es,ok:x===it}))};
-    return{mode:'quick',it,big:sm(it.jp),sub:'¿Qué respondés?',opts:shuffle([it,...o.slice(0,3)]).map(x=>({label:x.reply,ok:x===it}))}}
+  if(it.kind==='dlg'){const candidates=unl().flatMap(x=>x.items).filter(x=>x.kind==='dlg'&&x!==it),fresh=candidates.filter(x=>!recentDistractors.includes(x.id)),o=shuffle(fresh.length>=3?fresh:candidates);
+    if(Math.random()<.5){rememberDistractors(o.slice(0,3));return{mode:'quick',it,big:sm(it.jp),sub:'¿Qué significa?',opts:shuffle([it,...o.slice(0,3)]).map(x=>({label:x.es,ok:x===it}))};}
+    rememberDistractors(o.slice(0,3));return{mode:'quick',it,big:sm(it.jp),sub:'¿Qué respondés?',opts:shuffle([it,...o.slice(0,3)]).map(x=>({label:x.reply,ok:x===it}))}}
   if(it.kind==='part'){const ps=shuffle([...'はがをのにでと'].filter(p=>p!==it.ans)).slice(0,3);
     return{mode:'quick',it,big:it.jp,sub:'¿Qué partícula falta?',opts:shuffle([it.ans,...ps]).map(p=>({label:p,ok:p===it.ans}))}}
   return{mode:'quick',it,big:it.jp,sub:it.kind==='word'?'¿Qué significa?':'¿Cómo se lee?',
     opts:shuffle([it,...distract(it,4)]).map(x=>({label:label(x),id:x.id,ok:x===it}))}}
 
+export function markActiveDay(){const S=get(),td=today();if(S.lastActiveDay===td)return S.dailyStreak||0;S.dailyStreak=S.lastActiveDay===td-1?(S.dailyStreak||0)+1:1;S.lastActiveDay=td;S.bestDailyStreak=Math.max(S.bestDailyStreak||0,S.dailyStreak);save();return S.dailyStreak}
 export const day=()=>{const S=get(),t=new Date().toLocaleDateString('sv');if(S.day.d!==t)S.day={d:t,correct:0,sessions:0,streak:0,paid:{}};return S.day};
 export const MISSIONS=[{k:'correct',n:20,xp:60,t:'Acertar 20 respuestas'},{k:'sessions',n:2,xp:50,t:'Completar 2 sesiones'},{k:'streak',n:8,xp:40,t:'Lograr una racha de 8'}];
 export const ACH=[
@@ -102,7 +111,7 @@ export const ACH=[
 
 const PEN={mastery:2,xp:5}; // castigo por error: bajar para suavizar, subir para endurecer
 export function grade(its,ok,conf){
-  const S=get(),d=day();
+  const S=get(),d=day();markActiveDay();
   const td=today(),ms=Math.min(15000,Date.now()-t0);
   its.forEach(i=>{const r=S.items[i.id]=S.items[i.id]||{s:0,ok:0,ko:0};
     if(ok){r.ok++;
