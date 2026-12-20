@@ -71,8 +71,11 @@ test('Library shows natural kanji with hiragana readings and switches register p
   await expect(register.getByRole('button', { name: 'Amable' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('元気ですか？', { exact: true })).toBeVisible()
   await expect(page.getByText('げんきですか？', { exact: true })).toBeVisible()
+  const flipTrack = page.locator('[class*="perspective"]').locator('div[class*="transform-style"]')
+  await expect(flipTrack).toHaveClass(/rotateY\\(180deg\\)/)
 
   await register.getByRole('button', { name: 'Cotidiano' }).click()
+  await expect(flipTrack).not.toHaveClass(/rotateY\\(180deg\\)/)
   await expect(register.getByRole('button', { name: 'Cotidiano' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('元気？', { exact: true })).toBeVisible()
   await expect(page.getByText('げんき？', { exact: true })).toBeVisible()
@@ -97,4 +100,24 @@ test('Library shows natural kanji with hiragana readings and switches register p
   await search.fill('nihon')
   await expect(page.getByText('日本', { exact: true })).toBeVisible()
   await expect(page.getByText('にほん', { exact: true })).toBeVisible()
+})
+
+test('Library browsing is available without search and loads the next page progressively', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await openSection(page, isMobile, 'Biblioteca')
+
+  const search = page.getByRole('textbox', { name: 'Buscar en la biblioteca' })
+  await expect(search).toHaveValue('')
+  await expect(page.getByText(/entradas · 48 visibles/)).toBeVisible()
+  await expect(page.locator('section[aria-label="Kana"] article').first()).toBeVisible()
+  await expect(page.locator('section[aria-label="Vocabulario y otros contenidos"] article').first()).toBeVisible()
+
+  const loadMore = page.getByRole('button', { name: /Cargar 48 más/ })
+  await expect(loadMore).toBeVisible()
+  await loadMore.click()
+  await expect(page.getByText(/entradas · 96 visibles/)).toBeVisible()
+
+  await search.fill('みず')
+  await expect(page.getByText('水', { exact: true })).toBeVisible()
+  await expect(page.getByRole('group', { name: /Registro de/ })).toHaveCount(0)
 })
