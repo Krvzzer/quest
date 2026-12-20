@@ -79,16 +79,22 @@ export function getSnapshot(): DashboardSnapshot {
     correctAnswers: state.ok ?? 0,
     bestStreak: state.best ?? 0,
     completedSessions: (state.hist ?? []).length,
-    libraryEntries: WORLDS.flatMap((world: any) => world.items.map((item: any) => ({
-      id: item.id,
-      world: world.n,
-      japanese: item.jp,
-      reading: item.r?.[0] ?? "",
-      meaning: item.es ?? item.note ?? "",
-      kind: item.kind,
-      note: item.note ?? "",
-      ...(LIBRARY_REGISTER_ENTRIES[item.id] ?? {}),
-    }))),
+    libraryEntries: WORLDS.flatMap((world: any) => world.items.map((item: any) => {
+      const registerEntry = LIBRARY_REGISTER_ENTRIES[item.id];
+      return {
+        id: item.id,
+        world: world.n,
+        japanese: registerEntry?.japanese ?? item.jp,
+        reading: registerEntry?.reading ?? item.r?.[0] ?? "",
+        meaning: item.es ?? item.note ?? "",
+        kind: item.kind,
+        note: item.note ?? "",
+        casual: registerEntry?.casual,
+        polite: registerEntry?.polite,
+        recommendedRegister: registerEntry?.recommendedRegister,
+        registerNote: registerEntry?.registerNote,
+      };
+    })),
     recentActivity: (state.hist ?? []).slice(-3).reverse().map((item: any, index: number) => ({
       id: `${item.d}-${item.m}-${index}`,
       title: modeLabel[item.m] ?? "Práctica completada",
