@@ -292,6 +292,7 @@ test('avatar cancellation, invalid files, and storage failures preserve the prev
   await expect(page.getByRole('status')).toContainText('No se pudo abrir la imagen')
   expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
   await page.reload()
+  await openProfile(page)
 
   await page.getByRole('button', { name: 'Elegir imagen del dispositivo' }).click()
   await page.locator('input[aria-label="Elegir imagen de perfil"]').setInputFiles({
