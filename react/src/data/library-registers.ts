@@ -1,4 +1,4 @@
-import type { JapaneseRegister } from "../engine/adapter";
+export type JapaneseRegister = "casual" | "polite";
 
 export interface RegisterVariant {
   japanese: string;
