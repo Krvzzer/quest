@@ -7,13 +7,21 @@ async function openSection(page: import('@playwright/test').Page, isMobile: bool
   await page.getByRole('button', { name: label, exact: true }).click()
 }
 
-test('dashboard navigation, library search, and progress page work', async ({ page, isMobile }) => {
+test('dashboard navigation, world activity selection, library search, and progress page work', async ({ page, isMobile }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
 
   await openSection(page, isMobile, 'Aprender')
   await expect(page.getByRole('heading', { name: 'Aprender' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Practicar mundo' }).first()).toBeEnabled()
+  await expect(page.getByText('Disponible', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Bloqueado', { exact: true })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Practicar mundo' }).first().click()
+  await expect(page.getByRole('heading', { name: 'Hiragana' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Seleccionar actividad' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Construcción/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Volver a mundos' }).click()
 
   await openSection(page, isMobile, 'Biblioteca')
   await expect(page.getByRole('heading', { name: 'Biblioteca' })).toBeVisible()
@@ -27,27 +35,21 @@ test('dashboard navigation, library search, and progress page work', async ({ pa
   await expect(page.getByText('Datos guardados por el motor de Nippon Quest.')).toBeVisible()
 })
 
-test('a training session shows answer feedback, finishes, and returns to the dashboard', async ({ page, isMobile }) => {
+test('selected activity starts a world-specific session and answered controls are disabled', async ({ page, isMobile }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
-
   await openSection(page, isMobile, 'Aprender')
   await page.getByRole('button', { name: 'Practicar mundo' }).first().click()
-  await expect(page.getByRole('heading', { name: 'Práctica japonesa' })).toBeVisible()
+  await page.getByRole('button', { name: /Construcción/ }).click()
 
-  const answerInput = page.getByPlaceholder('Escribí tu respuesta')
-  const buildReset = page.getByRole('button', { name: 'Borrar', exact: true })
-  if (await answerInput.isVisible().catch(() => false)) {
-    await answerInput.fill('respuesta-de-prueba')
-    await page.getByRole('button', { name: 'Comprobar', exact: true }).click()
-  } else if (await buildReset.isVisible().catch(() => false)) {
-    await page.locator('article').last().getByRole('button').first().click()
-    await page.getByRole('button', { name: 'Comprobar', exact: true }).click()
-  } else {
-    await page.locator('article').last().getByRole('button').first().click()
-  }
+  await expect(page.getByRole('heading', { name: 'Práctica japonesa' })).toBeVisible()
+  await expect(page.getByText('Construcción', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Borrar', exact: true })).toBeVisible()
+  await page.locator('article').last().getByRole('button').first().click()
+  await page.getByRole('button', { name: 'Comprobar', exact: true }).click()
 
   await expect(page.getByText(/¡Correcto!|No exactamente\./)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Borrar', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Comprobar', exact: true })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Continuar', exact: true }).click()
 
