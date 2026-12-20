@@ -82,7 +82,8 @@ export function importMerge(text,backup=true){
   next.hist.sort((a,b)=>a.d-b.d);next.hist=next.hist.slice(-90);
   const mergedDays=[...new Set(next.hist.map(h=>h.d))].sort((a,b)=>a-b);
   let derived=0,last=null;for(const d of mergedDays){derived=last===null||d>last+1?1:d===last?derived:derived+1;last=d}
-  next.lastActiveDay=Math.max(next.lastActiveDay??-1,o.lastActiveDay??-1,last??-1);
+  const latestActiveDay=Math.max(next.lastActiveDay??-1,o.lastActiveDay??-1,last??-1);
+  next.lastActiveDay=latestActiveDay>=0?latestActiveDay:null;
   next.dailyStreak=Math.max(next.dailyStreak??0,o.dailyStreak??0,derived);
   next.bestDailyStreak=Math.max(next.bestDailyStreak??0,o.bestDailyStreak??0,next.dailyStreak);next.v=3;
   const a=isRecord(next.day)?next.day:(next.day={}),b=o.day;
