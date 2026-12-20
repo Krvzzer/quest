@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import type { DashboardSnapshot, NipponQuestEngineAdapter } from "../engine/adapter";
 
 const kuru = "https://cdn.builder.io/api/v1/image/assets%2F5e289d57041548ada9d5c6da8a6f98eb%2F70169aa0237d4a7999861911c5a05ca6";
@@ -12,7 +13,7 @@ const curiosities = [
 ];
 
 function ProgressBar({ value }: { value: number }) {
-  return <div className="h-[5px] overflow-hidden rounded-full bg-[#263753]"><div className="h-full rounded-full bg-[#EDA9C1]" style={{ width: `${value}%` }} /></div>;
+  return <div className="h-[5px] overflow-hidden rounded-full bg-[#263753]"><div className="h-full rounded-full bg-[#EDA9C1] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${value}%` }} /></div>;
 }
 
 function LearningArtwork({ kind }: { kind: string }) {
@@ -88,7 +89,7 @@ export function HomePage({ engine, snapshot, notice }: { engine: NipponQuestEngi
           <p className="mt-1.5 font-['Noto_Sans_JP',sans-serif] text-xs leading-5 text-[#D2DCEC]">今日も頑張りましょう！</p>
           <p className="mt-3 max-w-[440px] text-[13px] leading-[19px] text-[#E2E8F1]">{snapshot.recommendation.prompt}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2.5">
-            <button type="button" onClick={() => engine.startTraining()} className="rounded-md bg-[#EDA9C1] px-4 py-[5px] text-xs font-bold leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">Entrenar ↗</button>
+            <button type="button" onClick={() => engine.startTraining()} className="rounded-md bg-[#EDA9C1] px-4 py-[5px] text-xs font-bold leading-4 text-[#172039] transition-colors hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1]">Entrenar <ArrowUpRight aria-hidden="true" size={15} weight="bold" /></button>
           </div>
         </div>
         <img src={kuru} alt="Kuru estudia japonés en su escritorio" className="absolute bottom-0 right-0 mr-5 mb-[-18px] h-[90px] min-h-0 w-[160px] max-w-[209%] object-contain px-0 pb-0 sm:relative sm:ml-[-12px] sm:h-[144px] sm:w-[256px] sm:self-end" />
