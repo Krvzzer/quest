@@ -22,7 +22,7 @@ export function SectionPage({ section, snapshot, engine }: {
     const term = search.trim().toLocaleLowerCase();
     if (!term) return snapshot.libraryEntries;
     return snapshot.libraryEntries.filter(entry =>
-      [entry.japanese, entry.reading, entry.meaning, entry.world].some(value => value.toLocaleLowerCase().includes(term))
+      [entry.japanese, entry.reading, entry.romaji ?? "", entry.meaning, entry.world].some(value => value.toLocaleLowerCase().includes(term))
     );
   }, [search, snapshot.libraryEntries]);
 
