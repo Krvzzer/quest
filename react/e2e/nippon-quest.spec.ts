@@ -141,3 +141,52 @@ test('Library kana are grouped into the four script families', async ({ page, is
     await expect(page.getByRole('region', { name: family }).locator('article').first()).toBeVisible()
   }
 })
+
+
+test('Survival timer ends the session when real session time expires', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/')
+  await page.getByRole('button', { name: /Supervivencia/ }).click()
+  await expect(page.getByRole('timer')).toContainText('1:00')
+  await page.clock.fastForward(59_000)
+  await expect(page.getByRole('timer')).toContainText('0:01')
+  await page.clock.fastForward(1_200)
+  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible()
+})
+
+test('legacy answer streak migrates without loss and exports as v3', async ({ page }) => {
+  await page.addInitScript(() => {
+    const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 86_400_000)
+    localStorage.setItem('nippon:v1', JSON.stringify({
+      v: 2, open: { 2: 1 }, hist: [today - 2, today - 1, today].map(d => ({ d, m: 'quick', n: 10, ok: 8 })),
+      xp: 240, tot: 30, ok: 24, streak: 9, best: 12, items: { 'あ': { s: 4, ok: 8, ko: 1 } },
+      conf: {}, ach: {}, day: {}, exams: 0, bestExam: 0, seeded: true, migrated: true
+    }))
+  })
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const saved = JSON.parse(localStorage.getItem('nippon:v1') || '{}')
+    const store = await import('/js/store.js')
+    const exported = JSON.parse(store.exportData())
+    return { saved, exported }
+  })
+  expect(result.saved.v).toBe(3)
+  expect(result.saved.streak).toBe(9)
+  expect(result.saved.best).toBe(12)
+  expect(result.saved.dailyStreak).toBe(3)
+  expect(result.saved.items['あ'].s).toBe(4)
+  expect(result.exported.v).toBe(3)
+  expect(result.exported.data.streak).toBe(9)
+  expect(result.exported.data.dailyStreak).toBe(3)
+})
+
+test('progress distinguishes active-day streak from answer streak on compact mobile cards', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await openSection(page, isMobile, 'Progreso')
+  await expect(page.getByText('Días activos consecutivos')).toBeVisible()
+  await expect(page.getByText('Racha de aciertos actual')).toBeVisible()
+  if (isMobile) {
+    const progress = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Progreso' }) }).first()
+    await expect(progress.locator('article').nth(1)).toBeVisible()
+  }
+})
