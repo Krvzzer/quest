@@ -1,11 +1,11 @@
 const KEY='nippon:v1';
-export const defaults=()=>({v:2,open:{},hist:[],xp:0,tot:0,ok:0,streak:0,best:0,items:{},conf:{},ach:{},day:{},exams:0,bestExam:0,seeded:false});
+export const defaults=()=>({v:3,open:{},hist:[],xp:0,tot:0,ok:0,streak:0,best:0,dailyStreak:0,bestDailyStreak:0,lastActiveDay:null,items:{},conf:{},ach:{},day:{},exams:0,bestExam:0,seeded:false});
 let st,timer;
 export function load(){
   try{const raw=localStorage.getItem(KEY);
     if(raw){const o=JSON.parse(raw);
-      if(o&&(o.v===1||o.v===2)&&o.items&&typeof o.items==='object'&&o.conf&&typeof o.conf==='object'&&Number.isFinite(o.xp)){if(o.v===1)try{localStorage.setItem(KEY+':v1backup',raw)}catch(e){} // respaldo antes de migrar
-        return st={...defaults(),...o,v:2}}
+      if(o&&(o.v===1||o.v===2||o.v===3)&&o.items&&typeof o.items==='object'&&o.conf&&typeof o.conf==='object'&&Number.isFinite(o.xp)){if(o.v<3)try{localStorage.setItem(KEY+':v'+o.v+'backup',raw)}catch(e){} // respaldo íntegro antes de migrar
+        return st={...defaults(),...o,v:3}}
       localStorage.setItem(KEY+':corrupt',raw); // respaldo de datos inválidos
     }}catch(e){}
   return st=defaults();
@@ -19,7 +19,7 @@ export function reset(){try{localStorage.removeItem(KEY)}catch(e){}st=defaults()
 addEventListener('pagehide',flush);
 
 // ---- Sincronización manual entre dispositivos ----
-export const exportData=()=>JSON.stringify({app:'nippon-quest',v:2,at:Date.now(),data:st});
+export const exportData=()=>JSON.stringify({app:'nippon-quest',v:3,at:Date.now(),data:{...st,v:3}});
 const num=Number.isFinite;
 // Combina un progreso exportado con el local. Valida primero y aplica sobre una copia.
 const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -29,7 +29,7 @@ const validHistory=h=>isRecord(h)&&Number.isSafeInteger(h.d)&&typeof h.m==='stri
 export function importMerge(text,backup=true){
   let p;try{p=JSON.parse(String(text).trim())}catch(e){throw new Error('el texto no es un progreso válido')}
   const o=p&&p.app==='nippon-quest'?p.data:null;
-  if(!isRecord(o)||!(o.v===1||o.v===2)||!isRecord(o.items)||!isRecord(o.conf)||!num(o.xp))throw new Error('formato no reconocido');
+  if(!isRecord(o)||!(o.v===1||o.v===2||o.v===3)||!isRecord(o.items)||!isRecord(o.conf)||!num(o.xp))throw new Error('formato no reconocido');
 
   // Rechaza estructuras peligrosas o inconsistentes antes de tocar el progreso local.
   for(const[id,r]of Object.entries(o.items)){
@@ -41,6 +41,8 @@ export function importMerge(text,backup=true){
     if(!isRecord(o[field])||Object.entries(o[field]).some(([k,v])=>!safeKey(k)||!(v===1||v===true)))throw new Error('el progreso contiene desbloqueos o medallas inválidos');
   }
   if(o.hist!==undefined&&(!Array.isArray(o.hist)||o.hist.length>90||o.hist.some(h=>!validHistory(h))))throw new Error('el historial del progreso no es válido');
+  for(const k of['dailyStreak','bestDailyStreak'])if(o[k]!==undefined&&!safeCount(o[k]))throw new Error('la racha diaria del progreso no es válida');
+  if(o.lastActiveDay!==undefined&&o.lastActiveDay!==null&&!safeCount(o.lastActiveDay))throw new Error('la fecha de actividad del progreso no es válida');
   if(o.day!==undefined&&o.day!==null){
     const d=o.day;
     if(!isRecord(d)||(d.d!==undefined&&(typeof d.d!=='string'||d.d.length>16))||
@@ -68,6 +70,11 @@ export function importMerge(text,backup=true){
   const seen=new Set(next.hist.map(h=>[h.d,h.m,h.n,h.ok].join()));
   (o.hist||[]).forEach(h=>{const key=[h.d,h.m,h.n,h.ok].join();if(!seen.has(key)){next.hist.push(h);seen.add(key)}});
   next.hist.sort((a,b)=>a.d-b.d);next.hist=next.hist.slice(-90);
+  const mergedDays=[...new Set(next.hist.map(h=>h.d))].sort((a,b)=>a-b);
+  let derived=0,last=null;for(const d of mergedDays){derived=last===null||d>last+1?1:d===last?derived:derived+1;last=d}
+  next.lastActiveDay=Math.max(next.lastActiveDay??-1,o.lastActiveDay??-1,last??-1);
+  next.dailyStreak=Math.max(next.dailyStreak??0,o.dailyStreak??0,derived);
+  next.bestDailyStreak=Math.max(next.bestDailyStreak??0,o.bestDailyStreak??0,next.dailyStreak);next.v=3;
   const a=isRecord(next.day)?next.day:(next.day={}),b=o.day;
   if(b&&b.d){if(!a.d||b.d>a.d)next.day=b;else if(b.d===a.d){for(const k of['correct','sessions','streak'])a[k]=Math.max(a[k]||0,b[k]||0);a.paid={...(isRecord(a.paid)?a.paid:{}),...(b.paid||{})}}}
   st=next;flush();return{items:n};
