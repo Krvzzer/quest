@@ -58,3 +58,43 @@ test('selected activity starts a world-specific session and answered controls ar
   await page.getByRole('button', { name: 'Volver al inicio' }).click()
   await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
 })
+
+test('Library shows natural kanji with hiragana readings and switches register per card', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await openSection(page, isMobile, 'Biblioteca')
+
+  const search = page.getByRole('textbox', { name: 'Buscar en la biblioteca' })
+  await search.fill('げんき')
+
+  const register = page.getByRole('group', { name: 'Registro de 元気ですか？' })
+  await expect(register).toBeVisible()
+  await expect(register.getByRole('button', { name: 'Amable' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('元気ですか？', { exact: true })).toBeVisible()
+  await expect(page.getByText('げんきですか？', { exact: true })).toBeVisible()
+
+  await register.getByRole('button', { name: 'Cotidiano' }).click()
+  await expect(register.getByRole('button', { name: 'Cotidiano' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('元気？', { exact: true })).toBeVisible()
+  await expect(page.getByText('げんき？', { exact: true })).toBeVisible()
+
+  await register.getByRole('button', { name: 'Amable' }).click()
+  await expect(page.getByText('元気ですか？', { exact: true })).toBeVisible()
+
+  await search.fill('ます')
+  const thanksRegister = page.getByRole('group', { name: 'Registro de ありがとうございます。' })
+  const morningRegister = page.getByRole('group', { name: 'Registro de おはようございます。' })
+  await expect(thanksRegister).toBeVisible()
+  await expect(morningRegister).toBeVisible()
+  await thanksRegister.getByRole('button', { name: 'Cotidiano' }).click()
+  await expect(thanksRegister.getByRole('button', { name: 'Cotidiano' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(morningRegister.getByRole('button', { name: 'Amable' })).toHaveAttribute('aria-pressed', 'true')
+
+  await search.fill('みず')
+  await expect(page.getByText('水', { exact: true })).toBeVisible()
+  await expect(page.getByText('みず', { exact: true })).toBeVisible()
+  await expect(page.getByRole('group', { name: /Registro de/ })).toHaveCount(0)
+
+  await search.fill('nihon')
+  await expect(page.getByText('日本', { exact: true })).toBeVisible()
+  await expect(page.getByText('にほん', { exact: true })).toBeVisible()
+})

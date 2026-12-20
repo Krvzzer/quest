@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feat/builder-dashboard-integration
+      - feat/library-register-switch
   pull_request:
     branches:
       - feat/react-migration
+      - feat/builder-dashboard-integration
     paths:
       - "react/**"
       - "js/**"

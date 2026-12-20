@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { LockSimple } from "@phosphor-icons/react";
+import { ArrowsLeftRight, LockSimple } from "@phosphor-icons/react";
 import type { DashboardSnapshot, NipponQuestEngineAdapter, LearningWorldProgress } from "../engine/adapter";
+import type { JapaneseRegister } from "../data/library-registers";
 import type { AppSection } from "../components/Sidebar";
 
 const activities = [
@@ -16,11 +17,12 @@ export function SectionPage({ section, snapshot, engine }: {
 }) {
   const [search, setSearch] = useState("");
   const [selectedWorld, setSelectedWorld] = useState<LearningWorldProgress | null>(null);
+  const [registerSelections, setRegisterSelections] = useState<Record<string, JapaneseRegister>>({});
   const libraryEntries = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     if (!term) return snapshot.libraryEntries;
     return snapshot.libraryEntries.filter(entry =>
-      [entry.japanese, entry.reading, entry.meaning, entry.world].some(value => value.toLocaleLowerCase().includes(term))
+      [entry.japanese, entry.reading, entry.romaji ?? "", entry.meaning, entry.world].some(value => value.toLocaleLowerCase().includes(term))
     );
   }, [search, snapshot.libraryEntries]);
 
@@ -73,12 +75,35 @@ export function SectionPage({ section, snapshot, engine }: {
   const visibleEntries = libraryEntries.slice(0, 90);
   const kanaEntries = visibleEntries.filter(entry => entry.kind === "kana");
   const otherEntries = visibleEntries.filter(entry => entry.kind !== "kana");
-  const renderEntry = (entry: typeof libraryEntries[number], compact = false) => <article key={entry.id} className={`rounded-lg border border-[#30415F] bg-[#17243C] p-4 ${compact ? "flex min-h-[112px] flex-col items-center justify-center text-center p-3" : ""}`}>
-    {!compact && <div className="flex items-center justify-between gap-2"><span className="text-[10px] uppercase tracking-wider text-[#AEB8D0]">{entry.world}</span><span className="text-[10px] text-[#D6BD8A]">{entry.kind === "word" ? "Vocabulario" : entry.kind === "part" ? "Partícula" : entry.kind === "dlg" ? "Diálogo" : "Contenido"}</span></div>}
-    <p className={`font-semibold text-[#F4E3C4] ${compact ? "text-3xl" : "mt-3 text-2xl"}`}>{entry.japanese}</p>
-    <p className={`mt-1 text-sm text-[#EDA9C1] ${compact ? "text-xs" : ""}`}>{entry.reading}</p>
-    {!compact && <><p className="mt-2 text-sm text-[#D7E0EF]">{entry.meaning}</p>{entry.note && <p className="mt-2 text-xs leading-5 text-[#AEB8D0]">{entry.note}</p>}</>}
-  </article>;
+  const renderEntry = (entry: typeof libraryEntries[number], compact = false) => {
+    const hasRegisterSwitch = Boolean(entry.casual && entry.polite);
+    const selectedRegister = registerSelections[entry.id] ?? entry.recommendedRegister ?? "polite";
+    const activeVariant = entry[selectedRegister] ?? entry.polite ?? entry.casual;
+    const japanese = activeVariant?.japanese ?? entry.japanese;
+    const reading = activeVariant?.reading ?? entry.reading;
+    const meaning = activeVariant?.meaning ?? entry.meaning;
+
+    return <article key={entry.id} className={`rounded-lg border border-[#30415F] bg-[#17243C] p-4 ${compact ? "flex min-h-[112px] flex-col items-center justify-center text-center p-3" : ""}`}>
+      {!compact && <div className="flex items-center justify-between gap-2"><span className="text-[10px] uppercase tracking-wider text-[#AEB8D0]">{entry.world}</span><span className="text-[10px] text-[#D6BD8A]">{entry.kind === "word" ? "Vocabulario" : entry.kind === "part" ? "Partícula" : entry.kind === "dlg" ? "Diálogo" : "Contenido"}</span></div>}
+      <p className={`font-semibold text-[#F4E3C4] ${compact ? "text-3xl" : "mt-3 text-2xl"}`}>{japanese}</p>
+      <p className={`mt-1 text-sm text-[#EDA9C1] ${compact ? "text-xs" : ""}`}>{reading}</p>
+      {!compact && <>
+        <p className="mt-2 text-sm text-[#D7E0EF]">{meaning}</p>
+        {hasRegisterSwitch && <div className="mt-4 space-y-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#AEB8D0]">
+            <ArrowsLeftRight aria-hidden="true" size={14} />
+            <span>Registro</span>
+          </div>
+          <div role="group" aria-label={`Registro de ${entry.japanese}`} className="grid grid-cols-2 gap-1 rounded-lg border border-[#405272] bg-[#111D32] p-1">
+            <button type="button" aria-pressed={selectedRegister === "casual"} onClick={() => setRegisterSelections(current => ({ ...current, [entry.id]: "casual" }))} className={`min-h-9 rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] ${selectedRegister === "casual" ? "bg-[#405272] text-[#F4E3C4]" : "text-[#C0CCE0] hover:bg-[#263753]"}`}>Cotidiano</button>
+            <button type="button" aria-pressed={selectedRegister === "polite"} onClick={() => setRegisterSelections(current => ({ ...current, [entry.id]: "polite" }))} className={`min-h-9 rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] ${selectedRegister === "polite" ? "bg-[#EDA9C1] text-[#172039]" : "text-[#C0CCE0] hover:bg-[#263753]"}`}>Amable</button>
+          </div>
+          {entry.registerNote && <p className="text-xs leading-5 text-[#AEB8D0]">{entry.registerNote}</p>}
+        </div>}
+        {entry.note && <p className="mt-2 text-xs leading-5 text-[#AEB8D0]">{entry.note}</p>}
+      </>}
+    </article>;
+  };
 
   return <section className="space-y-4">
     <header><h1 className="text-xl font-bold text-[#F4E3C4]">Biblioteca</h1><p className="mt-1 text-sm text-[#C0CCE0]">Consulta lecturas, significados y vocabulario del currículo de Nippon Quest.</p></header>

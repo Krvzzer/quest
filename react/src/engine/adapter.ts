@@ -5,6 +5,7 @@ import * as Engine from "../../../js/engine.js";
 import { WORLDS } from "../../../js/data.js";
 // @ts-ignore -- shared local persistence
 import { load, get } from "../../../js/store.js";
+import { LIBRARY_REGISTER_ENTRIES, type JapaneseRegister } from "../data/library-registers";
 
 export interface LearningWorldProgress {
   id: string; index: string; title: string; description: string;
@@ -12,7 +13,20 @@ export interface LearningWorldProgress {
 }
 export interface DailyGoalProgress { id: string; label: string; current: number; target: number; }
 export interface RecentActivity { id: string; title: string; detail: string; meta: string; symbol: string; }
-export interface LibraryEntry { id: string; world: string; japanese: string; reading: string; meaning: string; kind: string; note: string; }
+export interface LibraryEntry {
+  id: string;
+  world: string;
+  japanese: string;
+  reading: string;
+  romaji?: string;
+  meaning: string;
+  kind: string;
+  note: string;
+  casual?: { japanese: string; reading: string; meaning?: string };
+  polite?: { japanese: string; reading: string; meaning?: string };
+  recommendedRegister?: JapaneseRegister;
+  registerNote?: string;
+}
 export interface DashboardSnapshot {
   rankLabel: string; experiencePoints: number; nextRankProgress: number; currentStreak: number;
   recommendation: { prompt: string; actionLabel: string; reviewCount: number };
@@ -43,6 +57,15 @@ function initialize() {
 }
 const modeLabel: Record<string, string> = { mix: "Entrenamiento", quick: "Rápido", read: "Lectura", build: "Construcción", combat: "Combate", exam: "Examen", survival: "Supervivencia", review: "Repaso" };
 
+function toHiragana(value: string): string {
+  return Array.from(value, character => {
+    const codePoint = character.codePointAt(0) ?? 0;
+    return codePoint >= 0x30a1 && codePoint <= 0x30f6
+      ? String.fromCodePoint(codePoint - 0x60)
+      : character;
+  }).join("");
+}
+
 export function getSnapshot(): DashboardSnapshot {
   initialize();
   const state = get();
@@ -66,10 +89,23 @@ export function getSnapshot(): DashboardSnapshot {
     correctAnswers: state.ok ?? 0,
     bestStreak: state.best ?? 0,
     completedSessions: (state.hist ?? []).length,
-    libraryEntries: WORLDS.flatMap((world: any) => world.items.map((item: any) => ({
-      id: item.id, world: world.n, japanese: item.jp, reading: item.r?.[0] ?? "",
-      meaning: item.es ?? item.note ?? "", kind: item.kind, note: item.note ?? "",
-    }))),
+    libraryEntries: WORLDS.flatMap((world: any) => world.items.map((item: any) => {
+      const registerEntry = LIBRARY_REGISTER_ENTRIES[item.id];
+      return {
+        id: item.id,
+        world: world.n,
+        japanese: registerEntry?.japanese ?? item.jp,
+        reading: registerEntry?.reading ?? (item.kind === "kana" ? item.r?.[0] ?? "" : toHiragana(item.jp)),
+        romaji: item.r?.[0] ?? "",
+        meaning: item.es ?? item.note ?? "",
+        kind: item.kind,
+        note: item.note ?? "",
+        casual: registerEntry?.casual,
+        polite: registerEntry?.polite,
+        recommendedRegister: registerEntry?.recommendedRegister,
+        registerNote: registerEntry?.registerNote,
+      };
+    })),
     recentActivity: (state.hist ?? []).slice(-3).reverse().map((item: any, index: number) => ({
       id: `${item.d}-${item.m}-${index}`,
       title: modeLabel[item.m] ?? "Práctica completada",
