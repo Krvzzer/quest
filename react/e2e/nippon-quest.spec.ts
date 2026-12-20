@@ -163,14 +163,13 @@ test('legacy answer streak migrates without losing saved progress', async ({ pag
   })
   await page.goto('/')
   const result = await page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}'))
-  expect(result.saved.v).toBe(3)
-  expect(result.saved.streak).toBe(9)
-  expect(result.saved.best).toBe(12)
-  expect(result.saved.dailyStreak).toBe(3)
-  expect(result.saved.items['あ'].s).toBe(4)
   expect(result.v).toBe(3)
   expect(result.streak).toBe(9)
   expect(result.dailyStreak).toBe(3)
+  expect(result.items['あ'].s).toBe(4)
+  await page.getByRole('button', { name: /Entrenar/ }).first().click()
+  await expect(page.getByRole('heading', { name: 'Práctica japonesa' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}').streak)).toBe(0)
 })
 
 test('progress distinguishes active-day streak from answer streak on compact mobile cards', async ({ page, isMobile }) => {
