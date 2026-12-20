@@ -186,18 +186,106 @@ test('progress distinguishes active-day streak from answer streak on compact mob
 })
 
 
-test('avatar gallery previews and saves a preset locally, with reset to default', async ({ page }) => {
+const avatarSvg = (fill: string) => Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" fill="${fill}"/><circle cx="48" cy="48" r="24" fill="#F5ECDA"/></svg>`
+)
+
+async function openProfile(page: import('@playwright/test').Page) {
+  await page.getByRole('button', { name: /^Perfil de/ }).click()
+}
+
+async function chooseAvatarImage(page: import('@playwright/test').Page, name: string, fill: string) {
+  await openProfile(page)
+  await page.getByRole('button', { name: 'Elegir imagen del dispositivo' }).click()
+  await page.locator('input[aria-label="Elegir imagen de perfil"]').setInputFiles({
+    name,
+    mimeType: 'image/svg+xml',
+    buffer: avatarSvg(fill),
+  })
+  return page.getByRole('dialog', { name: 'Ajustar imagen' })
+}
+
+test('avatar accepts device images, crops, persists, replaces, and restores initials without touching progress', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: /^Perfil de/ }).click()
-  await page.getByRole('button', { name: 'Elegir avatar predeterminado' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Elegir avatar' })
-  await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: /Sakura/ }).click()
-  await expect(dialog.getByRole('img', { name: 'Vista previa del recorte circular' })).toBeVisible()
-  await dialog.getByRole('button', { name: 'Guardar avatar' }).click()
-  await expect(page.getByRole('button', { name: /^Perfil de/ })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toContain('data:image/jpeg')
-  await page.getByRole('button', { name: /^Perfil de/ }).click()
-  await page.getByRole('button', { name: 'Volver al avatar predeterminado' }).click()
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBeNull()
+  const progressBefore = await page.evaluate(() => localStorage.getItem('nippon:v1'))
+
+  const firstDialog = await chooseAvatarImage(page, 'ilustracion-descargada.svg', '#C87996')
+  await expect(firstDialog.getByRole('img', { name: 'Vista previa del recorte circular' })).toBeVisible()
+  const zoom = firstDialog.locator('input[type="range"]').nth(0)
+  await zoom.focus()
+  await zoom.press('ArrowRight')
+  await firstDialog.getByRole('button', { name: 'Guardar avatar' }).click()
+
+  const firstImage = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
+  expect(firstImage).toContain('data:image/jpeg')
+  await expect(page.getByRole('button', { name: /^Perfil de/ }).locator('img')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: /^Perfil de/ }).locator('img')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(firstImage)
+
+  const secondDialog = await chooseAvatarImage(page, 'captura-de-pantalla.svg', '#95BE72')
+  await expect(secondDialog.getByRole('img', { name: 'Vista previa del recorte circular' })).toBeVisible()
+  await secondDialog.getByRole('button', { name: 'Guardar avatar' }).click()
+  const secondImage = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
+  expect(secondImage).toContain('data:image/jpeg')
+  expect(secondImage).not.toBe(firstImage)
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: /^Perfil de/ }).locator('img')).toBeVisible()
+  await openProfile(page)
+  await page.getByRole('button', { name: 'Restaurar iniciales' }).click()
+  await expect(page.getByRole('button', { name: /^Perfil de/ }).locator('img')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Perfil de/ })).toContainText('E')
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('nippon:v1'))).toBe(progressBefore)
+})
+
+test('avatar cancellation, invalid files, and storage failures preserve the previous image', async ({ page }) => {
+  await page.goto('/')
+  const firstDialog = await chooseAvatarImage(page, 'avatar-original.svg', '#8298C4')
+  await firstDialog.getByRole('button', { name: 'Guardar avatar' }).click()
+  const original = await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))
+  expect(original).toContain('data:image/jpeg')
+
+  await openProfile(page)
+  await page.locator('input[aria-label="Elegir imagen de perfil"]').evaluate((input) => {
+    input.dispatchEvent(new Event('cancel'))
+  })
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
+
+  await page.getByRole('button', { name: 'Elegir imagen del dispositivo' }).click()
+  await page.locator('input[aria-label="Elegir imagen de perfil"]').setInputFiles({
+    name: 'no-es-imagen.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('contenido no válido'),
+  })
+  await expect(page.getByRole('status')).toContainText('Elige un archivo de imagen.')
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
+
+  await page.locator('input[aria-label="Elegir imagen de perfil"]').setInputFiles({
+    name: 'imagen-corrupta.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('esto no es un PNG'),
+  })
+  await expect(page.getByRole('status')).toContainText('No se pudo abrir esta imagen')
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
+
+  const replacementDialog = await chooseAvatarImage(page, 'avatar-nuevo.svg', '#D6BD8A')
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'nippon-quest-profile-image-v1') {
+        throw new DOMException('Quota exceeded', 'QuotaExceededError')
+      }
+      return originalSetItem.call(this, key, value)
+    }
+  })
+  await replacementDialog.getByRole('button', { name: 'Guardar avatar' }).click()
+  await expect(replacementDialog.getByRole('status')).toContainText('Tu avatar anterior sigue intacto')
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: /^Perfil de/ }).locator('img')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toBe(original)
 })
