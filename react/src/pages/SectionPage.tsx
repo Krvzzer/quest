@@ -18,6 +18,7 @@ export function SectionPage({ section, snapshot, engine }: {
   const [search, setSearch] = useState("");
   const [selectedWorld, setSelectedWorld] = useState<LearningWorldProgress | null>(null);
   const [registerSelections, setRegisterSelections] = useState<Record<string, JapaneseRegister>>({});
+  const [visibleCount, setVisibleCount] = useState(48);
   const libraryEntries = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     if (!term) return snapshot.libraryEntries;
@@ -72,7 +73,8 @@ export function SectionPage({ section, snapshot, engine }: {
     </section>;
   }
 
-  const visibleEntries = libraryEntries.slice(0, 90);
+  const visibleEntries = libraryEntries.slice(0, visibleCount);
+  const remainingEntries = Math.max(0, libraryEntries.length - visibleEntries.length);
   const kanaEntries = visibleEntries.filter(entry => entry.kind === "kana");
   const otherEntries = visibleEntries.filter(entry => entry.kind !== "kana");
   const renderEntry = (entry: typeof libraryEntries[number], compact = false) => {
@@ -85,33 +87,38 @@ export function SectionPage({ section, snapshot, engine }: {
 
     return <article key={entry.id} className={`rounded-lg border border-[#30415F] bg-[#17243C] p-4 ${compact ? "flex min-h-[112px] flex-col items-center justify-center text-center p-3" : ""}`}>
       {!compact && <div className="flex items-center justify-between gap-2"><span className="text-[10px] uppercase tracking-wider text-[#AEB8D0]">{entry.world}</span><span className="text-[10px] text-[#D6BD8A]">{entry.kind === "word" ? "Vocabulario" : entry.kind === "part" ? "Partícula" : entry.kind === "dlg" ? "Diálogo" : "Contenido"}</span></div>}
-      <p className={`font-semibold text-[#F4E3C4] ${compact ? "text-3xl" : "mt-3 text-2xl"}`}>{japanese}</p>
-      <p className={`mt-1 text-sm text-[#EDA9C1] ${compact ? "text-xs" : ""}`}>{reading}</p>
-      {!compact && <>
-        <p className="mt-2 text-sm text-[#D7E0EF]">{meaning}</p>
-        {hasRegisterSwitch && <div className="mt-4 space-y-2">
+      {hasRegisterSwitch && !compact ? <div className="mt-3">
+        <div className="relative min-h-[150px] [perspective:1000px]">
+          <div className={`absolute inset-0 transition-transform duration-500 ease-in-out motion-reduce:transition-none [transform-style:preserve-3d] ${selectedRegister === "polite" ? "[transform:rotateY(180deg)]" : ""}`}>
+            <div aria-hidden={selectedRegister !== "casual"} className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-[#22334E] p-3 text-center [backface-visibility:hidden]">
+              <p className="text-2xl font-semibold text-[#F4E3C4]">{entry.casual?.japanese ?? entry.japanese}</p>
+              <p className="mt-1 text-sm text-[#EDA9C1]">{entry.casual?.reading ?? entry.reading}</p>
+              <p className="mt-2 text-sm text-[#D7E0EF]">{entry.casual?.meaning ?? entry.meaning}</p>
+              <span className="mt-2 text-[10px] uppercase tracking-wider text-[#AEB8D0]">Cotidiano</span>
+            </div>
+            <div aria-hidden={selectedRegister !== "polite"} className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-[#293957] p-3 text-center [transform:rotateY(180deg)] [backface-visibility:hidden]">
+              <p className="text-2xl font-semibold text-[#F4E3C4]">{entry.polite?.japanese ?? entry.japanese}</p>
+              <p className="mt-1 text-sm text-[#EDA9C1]">{entry.polite?.reading ?? entry.reading}</p>
+              <p className="mt-2 text-sm text-[#D7E0EF]">{entry.polite?.meaning ?? entry.meaning}</p>
+              <span className="mt-2 text-[10px] uppercase tracking-wider text-[#AEB8D0]">Amable</span>
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 space-y-2">
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#AEB8D0]">
             <ArrowsLeftRight aria-hidden="true" size={14} />
-            <span>Registro</span>
+            <span>Elegí el registro</span>
           </div>
           <div role="group" aria-label={`Registro de ${entry.japanese}`} className="grid grid-cols-2 gap-1 rounded-lg border border-[#405272] bg-[#111D32] p-1">
-            <button type="button" aria-pressed={selectedRegister === "casual"} onClick={() => setRegisterSelections(current => ({ ...current, [entry.id]: "casual" }))} className={`min-h-9 rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] ${selectedRegister === "casual" ? "bg-[#405272] text-[#F4E3C4]" : "text-[#C0CCE0] hover:bg-[#263753]"}`}>Cotidiano</button>
-            <button type="button" aria-pressed={selectedRegister === "polite"} onClick={() => setRegisterSelections(current => ({ ...current, [entry.id]: "polite" }))} className={`min-h-9 rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] ${selectedRegister === "polite" ? "bg-[#EDA9C1] text-[#172039]" : "text-[#C0CCE0] hover:bg-[#263753]"}`}>Amable</button>
+            <button type="button" aria-pressed={selectedRegister === "casual"} onClick={() => setRegisterSelections(current => ({ ...current, [entry.id]: "casual" }))} className={`min-h-10 rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] ${selectedRegister === "casual" ? "bg-[#405272] text-[#F4E3C4]" : "text-[#C0CCE0] hover:bg-[#263753]"}`}>Cotidiano</button>
+            <button type="button" aria-pressed={selectedRegister === "polite"} onClick={() => setRegisterSelections(current => ({ ...current, [entry.id]: "polite" }))} className={`min-h-10 rounded-md px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] ${selectedRegister === "polite" ? "bg-[#EDA9C1] text-[#172039]" : "text-[#C0CCE0] hover:bg-[#263753]"}`}>Amable</button>
           </div>
           {entry.registerNote && <p className="text-xs leading-5 text-[#AEB8D0]">{entry.registerNote}</p>}
-        </div>}
-        {entry.note && <p className="mt-2 text-xs leading-5 text-[#AEB8D0]">{entry.note}</p>}
+        </div>
+      </div> : <>
+        <p className={`font-semibold text-[#F4E3C4] ${compact ? "text-3xl" : "mt-3 text-2xl"}`}>{japanese}</p>
+        <p className={`mt-1 text-sm text-[#EDA9C1] ${compact ? "text-xs" : ""}`}>{reading}</p>
+        {!compact && <p className="mt-2 text-sm text-[#D7E0EF]">{meaning}</p>}
       </>}
+      {!compact && entry.note && <p className="mt-2 text-xs leading-5 text-[#AEB8D0]">{entry.note}</p>}
     </article>;
-  };
-
-  return <section className="space-y-4">
-    <header><h1 className="text-xl font-bold text-[#F4E3C4]">Biblioteca</h1><p className="mt-1 text-sm text-[#C0CCE0]">Consulta lecturas, significados y vocabulario del currículo de Nippon Quest.</p></header>
-    <label className="block"><span className="sr-only">Buscar en la biblioteca</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar japonés, lectura o significado…" className="h-12 w-full rounded-lg border border-[#405272] bg-[#17243C] px-4 text-base leading-normal text-[#F7F1F5] placeholder:text-[#AEB8D0] focus:border-[#EDA9C1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EDA9C1]/50" /></label>
-    <p className="text-xs text-[#AEB8D0]">{libraryEntries.length} resultados</p>
-    {kanaEntries.length > 0 && <section aria-label="Kana" className="space-y-3"><div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">{kanaEntries.map(entry => renderEntry(entry, true))}</div></section>}
-    {otherEntries.length > 0 && <section aria-label="Vocabulario y otros contenidos" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{otherEntries.map(entry => renderEntry(entry))}</section>}
-    {!libraryEntries.length && <p className="rounded-lg border border-[#30415F] bg-[#17243C] p-4 text-sm text-[#C0CCE0]">No encontré coincidencias.</p>}
-    {libraryEntries.length > 90 && <p className="text-center text-xs text-[#AEB8D0]">Mostrando 90 de {libraryEntries.length}. Usa la búsqueda para acotar.</p>}
-  </section>;
-}
