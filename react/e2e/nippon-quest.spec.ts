@@ -557,6 +557,7 @@ test('A3: read failure is fail-closed, retry reads again, and recovery itself ne
     ;(window as any).__nqFailMainRead = true
     ;(window as any).__nqMainReadAttempts = 0
     ;(window as any).__nqWrites = []
+    ;(window as any).__nqNativeGet = nativeGet
     Storage.prototype.getItem = function (key) {
       if (key === 'nippon:v1') {
         ;(window as any).__nqMainReadAttempts += 1
@@ -579,7 +580,7 @@ test('A3: read failure is fail-closed, retry reads again, and recovery itself ne
   const beforeRetry = await page.evaluate(() => ({
     attempts: (window as any).__nqMainReadAttempts,
     writes: (window as any).__nqWrites,
-    raw: Storage.prototype.getItem.call(localStorage, 'nippon:v1'),
+    raw: (window as any).__nqNativeGet.call(localStorage, 'nippon:v1'),
   }))
   expect(beforeRetry.writes).toEqual([])
   expect(beforeRetry.raw).toBe(raw)
@@ -589,7 +590,6 @@ test('A3: read failure is fail-closed, retry reads again, and recovery itself ne
   expect(afterRetry).toBeGreaterThan(beforeRetry.attempts)
   await expect(page.getByRole('heading', { name: 'No pudimos abrir tu progreso' })).toBeVisible()
 
-  const copied: string[] = []
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
