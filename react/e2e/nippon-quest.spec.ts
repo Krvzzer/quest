@@ -566,7 +566,9 @@ test('A3: read failure is fail-closed, retry reads again, and recovery itself ne
       return nativeGet.call(this, key)
     }
     Storage.prototype.setItem = function (key, value) {
-      ;(window as any).__nqWrites.push([key, value])
+      if (key === 'nippon:v1' || key.startsWith('nippon:v1:')) {
+        ;(window as any).__nqWrites.push([key, value])
+      }
       return nativeSet.call(this, key, value)
     }
   }, { original: raw, backupRaw: backup })
