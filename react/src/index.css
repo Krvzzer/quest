@@ -46,3 +46,101 @@ button {
 [lang="ja"] {
   font-family: "Noto Sans JP Variable", sans-serif;
 }
+
+
+/* Recovery screen: fail-closed startup, visually aligned with Yoru no Kyoto. */
+.nq-recovery {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+}
+.nq-recovery-card {
+  width: min(100%, 560px);
+  padding: clamp(24px, 5vw, 42px);
+  border: 1px solid rgba(235, 167, 186, .22);
+  border-radius: 12px;
+  background: rgba(23, 31, 54, .94);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .24);
+}
+.nq-recovery-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #eba7ba;
+  border-radius: 50%;
+  color: #eba7ba;
+  font-size: 12px;
+  letter-spacing: .08em;
+}
+.nq-recovery-eyebrow {
+  margin: 26px 0 10px;
+  color: #eba7ba;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+.nq-recovery h1 {
+  margin: 0;
+  color: #f5ecda;
+  font-size: clamp(25px, 5vw, 34px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+.nq-recovery-copy, .nq-recovery-source {
+  color: #aeb8ca;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.nq-recovery-error {
+  margin: 22px 0;
+  padding: 12px 14px;
+  border-left: 2px solid #eba7ba;
+  background: rgba(16, 23, 43, .72);
+  color: #f5ecda;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.nq-recovery-source code {
+  overflow-wrap: anywhere;
+  color: #eba7ba;
+}
+.nq-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.nq-recovery-actions button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #eba7ba;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nq-recovery-primary {
+  background: #eba7ba;
+  color: #10172b;
+}
+.nq-recovery-secondary {
+  background: transparent;
+  color: #f5ecda;
+}
+.nq-recovery-secondary:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+.nq-recovery-status {
+  min-height: 20px;
+  margin: 14px 0 0;
+  color: #95be72;
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .nq-recovery-actions { flex-direction: column; }
+  .nq-recovery-actions button { width: 100%; }
+}

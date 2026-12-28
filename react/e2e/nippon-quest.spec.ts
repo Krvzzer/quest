@@ -480,3 +480,127 @@ test("leaving Survival does not leak its timer into the existing mixed-training 
   await expect(page.getByRole("heading", { name: "Práctica japonesa" })).toBeVisible();
   await expect(page.getByRole("timer")).toHaveCount(0);
 });
+
+
+// A3 storage recovery tests: synthetic fixtures and faults are installed before app scripts.
+const recoveryFixture = (seeded = true) => {
+  const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 86_400_000)
+  return {
+    v: 2, open: { 2: 1 }, hist: [today - 1, today].map(d => ({ d, m: 'quick', n: 10, ok: 8 })),
+    xp: 845, tot: 20, ok: 17, streak: 4, best: 9,
+    items: { 'あ': { s: 4, ok: 8, ko: 1 } }, conf: {}, ach: {}, day: {},
+    exams: 0, bestExam: 0, seeded, migrated: seeded,
+    customSentinel: { source: 'a3-synthetic', exact: true },
+  }
+}
+
+test('A3: v2 to v3 migration preserves exact raw backup and progress', async ({ page }) => {
+  const raw = JSON.stringify(recoveryFixture(true))
+  await page.addInitScript(({ original }) => {
+    Storage.prototype.setItem.call(localStorage, 'nippon:v1', original)
+  }, { original: raw })
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
+  const result = await page.evaluate(({ original }) => ({
+    current: localStorage.getItem('nippon:v1'),
+    backup: localStorage.getItem('nippon:v1:v2backup'),
+    parsed: JSON.parse(localStorage.getItem('nippon:v1') || 'null'),
+    originalParsed: JSON.parse(original),
+  }), { original: raw })
+  expect(result.backup).toBe(raw)
+  expect(JSON.parse(result.backup!)).toEqual(result.originalParsed)
+  expect(result.parsed.v).toBe(3)
+  expect(result.parsed.xp).toBe(845)
+  expect(result.parsed.tot).toBe(20)
+  expect(result.parsed.items['あ']).toEqual({ s: 4, ok: 8, ko: 1 })
+  expect(result.parsed.customSentinel).toEqual({ source: 'a3-synthetic', exact: true })
+})
+
+test('A3: backup write failure blocks migration and normal app startup', async ({ page }) => {
+  const raw = JSON.stringify(recoveryFixture(true))
+  await page.addInitScript(({ original }) => {
+    const nativeSet = Storage.prototype.setItem
+    nativeSet.call(localStorage, 'nippon:v1', original)
+    ;(window as any).__nqBackupWriteAttempts = 0
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'nippon:v1:v2backup') {
+        ;(window as any).__nqBackupWriteAttempts += 1
+        throw new DOMException('Injected backup failure', 'QuotaExceededError')
+      }
+      return nativeSet.call(this, key, value)
+    }
+  }, { original: raw })
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'No pudimos abrir tu progreso' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toHaveCount(0)
+  const state = await page.evaluate(() => ({
+    raw: localStorage.getItem('nippon:v1'),
+    backup: localStorage.getItem('nippon:v1:v2backup'),
+    attempts: (window as any).__nqBackupWriteAttempts,
+  }))
+  expect(state.raw).toBe(raw)
+  expect(state.backup).toBeNull()
+  expect(state.attempts).toBeGreaterThan(0)
+  await expect(page.getByText('No se encontró ninguna copia de respaldo disponible.')).toHaveCount(1)
+})
+
+test('A3: read failure is fail-closed, retry reads again, and recovery itself never writes defaults', async ({ page }) => {
+  const raw = JSON.stringify(recoveryFixture(false))
+  const backup = raw
+  await page.addInitScript(({ original, backupRaw }) => {
+    const nativeGet = Storage.prototype.getItem
+    const nativeSet = Storage.prototype.setItem
+    nativeSet.call(localStorage, 'nippon:v1', original)
+    nativeSet.call(localStorage, 'nippon:v1:v2backup', backupRaw)
+    ;(window as any).__nqFailMainRead = true
+    ;(window as any).__nqMainReadAttempts = 0
+    ;(window as any).__nqWrites = []
+    Storage.prototype.getItem = function (key) {
+      if (key === 'nippon:v1') {
+        ;(window as any).__nqMainReadAttempts += 1
+        if ((window as any).__nqFailMainRead) throw new DOMException('Injected read failure', 'SecurityError')
+      }
+      return nativeGet.call(this, key)
+    }
+    Storage.prototype.setItem = function (key, value) {
+      ;(window as any).__nqWrites.push([key, value])
+      return nativeSet.call(this, key, value)
+    }
+  }, { original: raw, backupRaw: backup })
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'No pudimos abrir tu progreso' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toHaveCount(0)
+  await expect(page.getByText('Copia disponible:')).toBeVisible()
+  await expect(page.getByText('nippon:v1:v2backup')).toBeVisible()
+  await page.waitForTimeout(450)
+  const beforeRetry = await page.evaluate(() => ({
+    attempts: (window as any).__nqMainReadAttempts,
+    writes: (window as any).__nqWrites,
+    raw: Storage.prototype.getItem.call(localStorage, 'nippon:v1'),
+  }))
+  expect(beforeRetry.writes).toEqual([])
+  expect(beforeRetry.raw).toBe(raw)
+
+  await page.getByRole('button', { name: 'Reintentar lectura' }).click()
+  const afterRetry = await page.evaluate(() => (window as any).__nqMainReadAttempts)
+  expect(afterRetry).toBeGreaterThan(beforeRetry.attempts)
+  await expect(page.getByRole('heading', { name: 'No pudimos abrir tu progreso' })).toBeVisible()
+
+  const copied: string[] = []
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: (value: string) => Promise.resolve((window as any).__nqCopied = value) },
+    })
+  })
+  await page.getByRole('button', { name: 'Copiar respaldo original' }).click()
+  await expect(page.getByRole('status')).toHaveText('Copia original copiada sin modificar el contenido.')
+  expect(await page.evaluate(() => (window as any).__nqCopied)).toBe(backup)
+
+  await page.evaluate(() => { (window as any).__nqFailMainRead = false })
+  await page.getByRole('button', { name: 'Reintentar lectura' }).click()
+  await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
+})

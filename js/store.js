@@ -1,24 +1,53 @@
 const KEY='nippon:v1';
 export const defaults=()=>({v:3,open:{},hist:[],xp:0,tot:0,ok:0,streak:0,best:0,dailyStreak:0,bestDailyStreak:0,lastActiveDay:null,items:{},conf:{},ach:{},day:{},exams:0,bestExam:0,seeded:false});
 let st,timer;
+const recoveryKeys=[KEY+':v2backup',KEY+':v1backup',KEY+':corrupt'];
+export function getRecoveryBackup(){
+  for(const key of recoveryKeys){
+    try{const raw=localStorage.getItem(key);if(raw!==null)return{key,raw}}catch(e){}
+  }
+  return null;
+}
+function preserveCorrupt(raw){
+  const key=KEY+':corrupt';
+  localStorage.setItem(key,raw);
+  if(localStorage.getItem(key)!==raw)throw new Error('No se pudo verificar la copia de seguridad de los datos originales.');
+}
 export function load(){
-  try{const raw=localStorage.getItem(KEY);
-    if(raw){const o=JSON.parse(raw);
-      if(o&&(o.v===1||o.v===2||o.v===3)&&o.items&&typeof o.items==='object'&&o.conf&&typeof o.conf==='object'&&Number.isFinite(o.xp)){if(o.v<3)try{localStorage.setItem(KEY+':v'+o.v+'backup',raw)}catch(e){} // respaldo íntegro antes de migrar
-        const migrated={...defaults(),...o,v:3};
-        if(!Number.isSafeInteger(o.dailyStreak)){
-          const days=[...new Set((migrated.hist||[]).map(h=>h.d).filter(Number.isSafeInteger))].sort((a,b)=>a-b);
-          let streak=0,last=null,best=0;for(const d of days){streak=last===null||d>last+1?1:d===last?streak:streak+1;best=Math.max(best,streak);last=d}
-          const td=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-          migrated.dailyStreak=last!==null&&last>=td-1?streak:0;
-          migrated.lastActiveDay=last;
-          migrated.bestDailyStreak=Math.max(migrated.bestDailyStreak||0,best,migrated.dailyStreak);
-        }
-        if(o.v<3)try{localStorage.setItem(KEY,JSON.stringify(migrated))}catch(e){}
-        return st=migrated}
-      localStorage.setItem(KEY+':corrupt',raw); // respaldo de datos inválidos
-    }}catch(e){}
-  return st=defaults();
+  // Un error de lectura nunca equivale a un primer inicio: debe detener el arranque.
+  const raw=localStorage.getItem(KEY);
+  if(raw===null)return st=defaults();
+
+  let o;
+  try{o=JSON.parse(raw)}catch(e){
+    preserveCorrupt(raw);
+    throw new Error('El progreso guardado no contiene JSON válido. Se conservó una copia para recuperación.');
+  }
+  const valid=o&&(o.v===1||o.v===2||o.v===3)&&o.items&&typeof o.items==='object'&&o.conf&&typeof o.conf==='object'&&Number.isFinite(o.xp);
+  if(!valid){
+    preserveCorrupt(raw);
+    throw new Error('La estructura del progreso guardado no es válida. Se conservó una copia para recuperación.');
+  }
+
+  const migrated={...defaults(),...o,v:3};
+  if(!Number.isSafeInteger(o.dailyStreak)){
+    const days=[...new Set((migrated.hist||[]).map(h=>h.d).filter(Number.isSafeInteger))].sort((a,b)=>a-b);
+    let streak=0,last=null,best=0;for(const d of days){streak=last===null||d>last+1?1:d===last?streak:streak+1;best=Math.max(best,streak);last=d}
+    const td=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+    migrated.dailyStreak=last!==null&&last>=td-1?streak:0;
+    migrated.lastActiveDay=last;
+    migrated.bestDailyStreak=Math.max(migrated.bestDailyStreak||0,best,migrated.dailyStreak);
+  }
+
+  if(o.v<3){
+    const backupKey=KEY+':v'+o.v+'backup';
+    localStorage.setItem(backupKey,raw);
+    if(localStorage.getItem(backupKey)!==raw)throw new Error('No se pudo verificar la copia de seguridad. El progreso original permanece sin migrar.');
+    const nextRaw=JSON.stringify(migrated);
+    localStorage.setItem(KEY,nextRaw);
+    if(localStorage.getItem(KEY)!==nextRaw)throw new Error('No se pudo verificar el progreso migrado. La aplicación no se inició.');
+  }
+  return st=migrated;
 }
 export const get=()=>st;
 let afterSave=null;
