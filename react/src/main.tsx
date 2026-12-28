@@ -6,6 +6,7 @@ import './builder.css'
 import './index.css'
 import NipponQuestApp from './NipponQuestApp'
 import { reportWebVitals } from './reportWebVitals'
+// @ts-ignore -- shared JavaScript persistence module
 import { getRecoveryBackup, load } from '../../js/store.js'
 
 type StartupState =
