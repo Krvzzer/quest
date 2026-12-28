@@ -606,3 +606,30 @@ test('A3: read failure is fail-closed, retry reads again, and recovery itself ne
   await page.getByRole('button', { name: 'Reintentar lectura' }).click()
   await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
 })
+
+
+test('mobile navigation manages focus, traps keyboard navigation, and restores the trigger', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile drawer keyboard behavior is specific to the mobile layout.');
+  const trigger = page.getByRole('button', { name: 'Abrir menú de navegación' });
+  await page.goto('/')
+  await trigger.click()
+
+  const panel = page.getByRole('dialog', { name: 'Menú de navegación' })
+  const close = panel.getByRole('button', { name: 'Cerrar menú' })
+  await expect(panel).toBeVisible()
+  await expect(panel).toHaveAttribute('aria-modal', 'true')
+  await expect(close).toBeFocused()
+
+  const first = panel.locator('a[href]').first()
+  const last = panel.getByRole('button', { name: 'Progreso', exact: true })
+  await last.focus()
+  await page.keyboard.press('Tab')
+  await expect(first).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(last).toBeFocused()
+
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(trigger).toBeFocused()
+})

@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, Books, CaretDoubleLeft, CaretDoubleRight, ChartBar, House, List, X } from "@phosphor-icons/react";
 
 export type AppSection = "home" | "learn" | "library" | "progress";
@@ -42,14 +42,49 @@ export function Sidebar({ activeSection, onNavigate, collapsed, onToggleCollapse
   onToggleCollapsed: () => void;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLElement>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+    const panel = mobileMenuRef.current;
+    const trigger = mobileTriggerRef.current;
+    const getFocusable = () => Array.from(
+      panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [],
+    ).filter(element => element.getClientRects().length > 0);
+
+    panel?.querySelector<HTMLButtonElement>('button[aria-label="Cerrar menú"]')?.focus();
+
+    const manageKeyboard = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusable();
+      if (!focusable.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !panel?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !panel?.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+
+    window.addEventListener("keydown", manageKeyboard);
+    return () => {
+      window.removeEventListener("keydown", manageKeyboard);
+      if (trigger?.isConnected) trigger.focus();
+    };
   }, [mobileOpen]);
 
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -84,7 +119,7 @@ export function Sidebar({ activeSection, onNavigate, collapsed, onToggleCollapse
       </aside>
 
       {mobileOpen && <button type="button" aria-label="Cerrar menú de navegación" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-40 bg-black/60 md:hidden" />}
-      <aside aria-label="Menú de navegación" aria-hidden={!mobileOpen} className={`fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col border-r border-[#283957] bg-[#101B31] p-4 shadow-2xl transition-transform duration-200 md:hidden ${mobileOpen ? "translate-x-0" : "invisible -translate-x-full"}`}>
+      <aside ref={mobileMenuRef} role="dialog" aria-modal={mobileOpen} aria-label="Menú de navegación" aria-hidden={!mobileOpen} className={`fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col border-r border-[#283957] bg-[#101B31] p-4 shadow-2xl transition-transform duration-200 md:hidden ${mobileOpen ? "translate-x-0" : "invisible -translate-x-full"}`}>
         <div className="flex h-12 items-center justify-between border-b border-[#283957] pb-3">
           <a href="#home" onClick={goHome} className="flex items-center gap-2">
             <img src={logo} alt="" className="size-8 shrink-0" />
@@ -101,7 +136,7 @@ export function Sidebar({ activeSection, onNavigate, collapsed, onToggleCollapse
         </div>
       </aside>
 
-      <button type="button" aria-label="Abrir menú de navegación" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} className="fixed left-3 top-2 z-30 grid size-10 place-items-center rounded-full border border-[#D88FA8] bg-[#EDA9C1] text-[#172039] shadow-lg hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] md:hidden">
+      <button ref={mobileTriggerRef} type="button" aria-label="Abrir menú de navegación" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} className="fixed left-3 top-2 z-30 grid size-10 place-items-center rounded-full border border-[#D88FA8] bg-[#EDA9C1] text-[#172039] shadow-lg hover:bg-[#F4BED0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] md:hidden">
         <List aria-hidden="true" size={22} />
       </button>
     </>
