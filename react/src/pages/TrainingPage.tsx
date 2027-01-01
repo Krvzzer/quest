@@ -61,13 +61,13 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
     if (feedback || done) return;
     let correct = false;
     let pickedId: string | undefined;
-    if (question.opts?.length) {
+    if (question!.opts?.length) {
       correct = Boolean(picked?.ok);
       pickedId = picked?.id;
-    } else if (question.mode === "read") {
+    } else if (question!.mode === "read") {
       const accepted = (question!.ans ?? []).map(value => value.toLowerCase().replace(/[\s'\-]/g, ""));
       correct = accepted.includes(answer.toLowerCase().replace(/[\s'\-]/g, ""));
-    } else if (question.mode === "build") {
+    } else if (question!.mode === "build") {
       correct = built.join("") === (question!.it?.syl ?? []).join("");
     }
     engine.gradeQuestion(question!, correct, pickedId);
@@ -76,7 +76,7 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
     setCount(nextCount);
     setCorrectCount(nextCorrect);
     setFeedback((correct ? "¡Correcto! " : "No exactamente. ") + engine.explainQuestion(question!, pickedId));
-    if ((mode === "survival" && !correct) || nextCount >= target) setPendingFinish({ n: nextCount, ok: nextCorrect });
+    if ((mode === "survival" && !correct) || (mode !== "review" && nextCount >= target)) setPendingFinish({ n: nextCount, ok: nextCorrect });
   };
 
   if (mode === "review" && !question) return <section className="mx-auto max-w-xl rounded-xl border border-[#30415F] bg-[#17243C] p-6 text-center" role="status">
@@ -99,7 +99,7 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
       <button onClick={() => finish()} className="rounded-md border border-[#405272] px-3 py-2 text-sm">Terminar</button>
     </header>
     {mode === "survival" && <div role="timer" aria-live="off" data-window-ms={survivalDurationMs} className="flex items-center justify-between rounded-lg border border-[#405272] bg-[#1D2B45] px-3 py-2"><span className="text-xs font-semibold text-[#D7E0EF]">Tiempo restante</span><strong className="tabular-nums text-lg text-[#F4E3C4]">{Math.floor(remainingMs / 1000 / 60)}:{String(Math.floor(remainingMs / 1000) % 60).padStart(2, "0")}</strong></div>}
-    <div className="h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full bg-[#EDA9C1] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${mode === "survival" ? (1 - remainingMs / survivalDurationMs) * 100 : Math.min(100, count / target * 100)}%` }} /></div>
+    {mode !== "review" && <div className="h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full bg-[#EDA9C1] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${mode === "survival" ? (1 - remainingMs / survivalDurationMs) * 100 : Math.min(100, count / target * 100)}%` }} /></div>}
     <article className="rounded-xl border border-[#30415F] bg-[#17243C] p-5">
       <p className="text-sm text-[#C0CCE0]">{question!.sub}</p>
       <div className="my-6 text-center text-4xl font-semibold text-[#F4E3C4]">{(question!.big ?? question!.it?.jp ?? "").replace(/<[^>]*>/g, "")}</div>
@@ -115,6 +115,6 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
       </form>}
       {feedback && <div className="mt-5 rounded-lg border border-[#405272] bg-[#22334E] p-3 text-sm leading-6">{feedback}<button onClick={next} className="mt-3 block rounded-md bg-[#EDA9C1] px-4 py-2 font-semibold text-[#172039]">{pendingFinish ? "Ver resultados" : "Continuar"}</button></div>}
     </article>
-    <p className="text-center text-xs text-[#AEB8D0]">{mode === "survival" ? `${count} respuestas · ${correctCount} correctas` : `${count}/${target} · ${correctCount} correctas`}</p>
+    <p className="text-center text-xs text-[#AEB8D0]">{mode === "survival" || mode === "review" ? `${count} respuestas · ${correctCount} correctas` : `${count}/${target} · ${correctCount} correctas`}</p>
   </section>;
 }

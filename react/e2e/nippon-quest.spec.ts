@@ -12,14 +12,13 @@ test('dashboard navigation, world activity selection, library search, and progre
   const buildAssets: Array<{ path: string; status: number }> = [];
   page.on('response', response => {
     const url = new URL(response.url());
-    if (url.pathname.startsWith('/quest/assets/') && /\\.(?:js|css)$/.test(url.pathname)) {
+    if (url.pathname.startsWith('/quest/assets/') && /\.(?:js|css)$/.test(url.pathname)) {
       buildAssets.push({ path: url.pathname, status: response.status() });
     }
   });
   await page.goto('./')
-  await page.waitForLoadState('networkidle')
   expect(new URL(page.url()).pathname).toBe('/quest/')
-  const entryAssets = await page.locator('script[src], link[rel="stylesheet"][href]").evaluateAll(elements =>
+  const entryAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll(elements =>
     elements.map(element => {
       const raw = element instanceof HTMLScriptElement ? element.src : (element as HTMLLinkElement).href;
       return new URL(raw, document.baseURI).pathname;
@@ -683,7 +682,7 @@ test('review asks a due curriculum item and records one completed review session
   await expect(card.getByText('¿Cómo se lee?', { exact: true })).toBeVisible();
   await card.getByRole('button', { name: 'a', exact: true }).click();
   await expect(card.getByText(/¡Correcto!/)).toBeVisible();
-  await page.getByRole('button', { name: 'Ver resultados', exact: true }).click();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible();
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}'));
   expect(state.hist.at(-1)).toMatchObject({ m: 'review', n: 1, ok: 1 });
