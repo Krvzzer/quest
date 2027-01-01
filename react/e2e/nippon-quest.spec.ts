@@ -9,7 +9,26 @@ async function openSection(page: import('@playwright/test').Page, isMobile: bool
 }
 
 test('dashboard navigation, world activity selection, library search, and progress page work', async ({ page, isMobile }) => {
-  await page.goto('/')
+  const buildAssets: Array<{ path: string; status: number }> = [];
+  page.on('response', response => {
+    const url = new URL(response.url());
+    if (url.pathname.startsWith('/quest/assets/') && /\\.(?:js|css)$/.test(url.pathname)) {
+      buildAssets.push({ path: url.pathname, status: response.status() });
+    }
+  });
+  await page.goto('./')
+  await page.waitForLoadState('networkidle')
+  expect(new URL(page.url()).pathname).toBe('/quest/')
+  const entryAssets = await page.locator('script[src], link[rel="stylesheet"][href]").evaluateAll(elements =>
+    elements.map(element => {
+      const raw = element instanceof HTMLScriptElement ? element.src : (element as HTMLLinkElement).href;
+      return new URL(raw, document.baseURI).pathname;
+    }),
+  );
+  expect(entryAssets.length).toBeGreaterThan(0);
+  expect(entryAssets.every(path => path.startsWith('/quest/assets/'))).toBeTruthy();
+  expect(buildAssets.length).toBeGreaterThanOrEqual(2);
+  expect(buildAssets.every(asset => asset.status === 200)).toBeTruthy();
   await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
 
   await openSection(page, isMobile, 'Aprender')
@@ -41,7 +60,7 @@ test('dashboard navigation, world activity selection, library search, and progre
 })
 
 test('selected activity starts a world-specific session and answered controls are disabled', async ({ page, isMobile }) => {
-  await page.goto('/')
+  await page.goto('./')
   await openSection(page, isMobile, 'Aprender')
   await page.getByRole('button', { name: 'Practicar mundo' }).first().click()
   await page.getByRole('button', { name: /Construcción/ }).click()
@@ -65,7 +84,7 @@ test('selected activity starts a world-specific session and answered controls ar
 })
 
 test('Library shows natural kanji with hiragana readings and switches register per card', async ({ page, isMobile }) => {
-  await page.goto('/')
+  await page.goto('./')
   await openSection(page, isMobile, 'Biblioteca')
 
   const search = page.getByRole('textbox', { name: 'Buscar en la biblioteca' })
@@ -108,7 +127,7 @@ test('Library shows natural kanji with hiragana readings and switches register p
 })
 
 test('Library browsing is available without search and loads the next page progressively', async ({ page, isMobile }) => {
-  await page.goto('/')
+  await page.goto('./')
   await openSection(page, isMobile, 'Biblioteca')
 
   const search = page.getByRole('textbox', { name: 'Buscar en la biblioteca' })
@@ -129,7 +148,7 @@ test('Library browsing is available without search and loads the next page progr
 
 
 test('Library kana are grouped into the four script families', async ({ page, isMobile }) => {
-  await page.goto('/')
+  await page.goto('./')
   await openSection(page, isMobile, 'Biblioteca')
 
   for (let pageNumber = 0; pageNumber < 4; pageNumber += 1) {
@@ -146,7 +165,7 @@ test('Library kana are grouped into the four script families', async ({ page, is
 
 test('Survival uses a progressive per-question window and ends the session when time expires', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/')
+  await page.goto('./')
   await page.getByRole('button', { name: /Supervivencia/ }).click()
   const timer = page.getByRole('timer')
   await expect(timer).toContainText('0:12')
@@ -164,7 +183,7 @@ test('legacy answer streak migrates without losing saved progress', async ({ pag
       conf: {}, ach: {}, day: {}, exams: 0, bestExam: 0, seeded: true, migrated: true
     }))
   })
-  await page.goto('/')
+  await page.goto('./')
   const result = await page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}'))
   expect(result.v).toBe(3)
   expect(result.streak).toBe(9)
@@ -176,7 +195,7 @@ test('legacy answer streak migrates without losing saved progress', async ({ pag
 })
 
 test('progress distinguishes active-day streak from answer streak on compact mobile cards', async ({ page, isMobile }) => {
-  await page.goto('/')
+  await page.goto('./')
   await openSection(page, isMobile, 'Progreso')
   await expect(page.getByText('Días activos consecutivos')).toBeVisible()
   await expect(page.getByText('Racha de aciertos actual')).toBeVisible()
@@ -207,7 +226,7 @@ async function chooseAvatarImage(page: import('@playwright/test').Page, name: st
 }
 
 test('avatar accepts device images, crops, persists, replaces, and restores initials without touching progress', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon:v1'))).not.toBeNull()
   const progressBefore = await page.evaluate(() => localStorage.getItem('nippon:v1'))
 
@@ -247,7 +266,7 @@ test('avatar accepts device images, crops, persists, replaces, and restores init
 })
 
 test('avatar cancellation, invalid files, and storage failures preserve the previous image', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const firstDialog = await chooseAvatarImage(page, 'avatar-original.svg', '#8298C4')
   await firstDialog.getByRole('button', { name: 'Guardar avatar' }).click()
   await expect.poll(() => page.evaluate(() => localStorage.getItem('nippon-quest-profile-image-v1'))).toContain('data:image/jpeg')
@@ -388,7 +407,7 @@ async function continueSurvival(page: import("@playwright/test").Page, finishing
 
 async function startSurvival(page: import("@playwright/test").Page) {
   await page.clock.install();
-  await page.goto("/");
+  await page.goto('./');
   await page.getByRole("button", { name: /Supervivencia/ }).click();
   const timer = page.getByRole("timer");
   await expect(timer).toHaveAttribute("data-window-ms", "12000");
@@ -441,7 +460,7 @@ test("a wrong Survival answer ends after its explanation and is not counted as c
 
 test("Survival counters and history record only this isolated test session", async ({ page }) => {
   await page.addInitScript(() => localStorage.clear());
-  await page.goto("/");
+  await page.goto('./');
   await page.waitForFunction(() => localStorage.getItem("nippon:v1") !== null);
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem("nippon:v1") || "{}"));
 
@@ -500,7 +519,7 @@ test('A3: v2 to v3 migration preserves exact raw backup and progress', async ({ 
     Storage.prototype.setItem.call(localStorage, 'nippon:v1', original)
   }, { original: raw })
 
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toBeVisible()
   const result = await page.evaluate(({ original }) => ({
     current: localStorage.getItem('nippon:v1'),
@@ -532,7 +551,7 @@ test('A3: backup write failure blocks migration and normal app startup', async (
     }
   }, { original: raw })
 
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('heading', { name: 'No pudimos abrir tu progreso' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toHaveCount(0)
   const state = await page.evaluate(() => ({
@@ -573,7 +592,7 @@ test('A3: read failure is fail-closed, retry reads again, and recovery itself ne
     }
   }, { original: raw, backupRaw: backup })
 
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('heading', { name: 'No pudimos abrir tu progreso' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '¡Bienvenido de nuevo!' })).toHaveCount(0)
   await expect(page.getByText('Copia disponible:')).toBeVisible()
@@ -611,7 +630,7 @@ test('A3: read failure is fail-closed, retry reads again, and recovery itself ne
 test('mobile navigation manages focus, traps keyboard navigation, and restores the trigger', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile drawer keyboard behavior is specific to the mobile layout.');
   const trigger = page.getByRole('button', { name: 'Abrir menú de navegación' });
-  await page.goto('/')
+  await page.goto('./')
   await trigger.click()
 
   const panel = page.getByRole('dialog', { name: 'Menú de navegación' })
@@ -633,3 +652,40 @@ test('mobile navigation manages focus, traps keyboard navigation, and restores t
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   await expect(trigger).toBeFocused()
 })
+
+
+test('review with no overdue items shows an empty state without recording a session', async ({ page }) => {
+  await page.addInitScript(() => localStorage.clear());
+  await page.goto('./');
+  await page.waitForFunction(() => localStorage.getItem('nippon:v1') !== null);
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}'));
+  await page.getByRole('button', { name: 'Repasar ahora', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'No hay elementos pendientes de repaso' })).toBeVisible();
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}'));
+  expect(after.hist).toEqual(before.hist);
+  expect(after.day.sessions ?? 0).toBe(before.day.sessions ?? 0);
+});
+
+test('review asks a due curriculum item and records one completed review session', async ({ page }) => {
+  await page.addInitScript(() => localStorage.clear());
+  await page.goto('./');
+  await page.waitForFunction(() => localStorage.getItem('nippon:v1') !== null);
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('nippon:v1') || '{}');
+    const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 86_400_000);
+    state.items['あ'] = { s: 4, ok: 5, ko: 0, d: today - 1 };
+    localStorage.setItem('nippon:v1', JSON.stringify(state));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Repasar ahora', exact: true }).click();
+  const card = page.locator('article').last();
+  await expect(card.getByText('あ', { exact: true })).toBeVisible();
+  await expect(card.getByText('¿Cómo se lee?', { exact: true })).toBeVisible();
+  await card.getByRole('button', { name: 'a', exact: true }).click();
+  await expect(card.getByText(/¡Correcto!/)).toBeVisible();
+  await page.getByRole('button', { name: 'Ver resultados', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Sesión terminada' })).toBeVisible();
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}'));
+  expect(state.hist.at(-1)).toMatchObject({ m: 'review', n: 1, ok: 1 });
+  expect(state.items['あ'].s).toBe(5);
+});

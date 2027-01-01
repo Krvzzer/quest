@@ -7,7 +7,7 @@ export const rec=id=>get().items[id]||{s:0,ok:0,ko:0};
 // Repaso espaciado: días hasta el próximo repaso según el nivel alcanzado (0 a 5)
 const INT=[0,0,0,1,4,10];
 export const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
-let t0=0,curMode='';
+let t0=0,curMode='',reviewQueue=[];
 export const level=x=>1+Math.floor(Math.sqrt(x/40));
 export const xpIn=x=>{const L=level(x),a=40*(L-1)**2,b=40*L*L;return (x-a)/(b-a)};
 
@@ -72,7 +72,7 @@ export const norm=s=>s.toLowerCase().replace(/[\s'\-]/g,'');
 
 const sm=t=>`<span style="display:block;font-size:clamp(1.6rem,6vw,2.6rem)">${t}</span>`;
 export function makeQ(mode,w,kind){const q=mk(mode,w,kind);if(q.opts)rememberDistractors(q.opts.filter(x=>!x.ok).map(x=>({id:x.id??x.label,label:x.label})));curMode=q.mode;t0=Date.now();return q}
-function mk(mode,w,kind){
+function mk(mode,w,kind,forcedItem){
   if(w===6){if(mode==='mix')mode=Math.random()<.65?'quick':'build';else if(mode==='read'||mode==='combat')mode='quick'}
   if(mode==='mix'){const r=Math.random();mode=topConf().length&&r<.25?'combat':r<.6?'quick':r<.85?'read':'build'}
   if(mode==='combat'){
@@ -82,14 +82,14 @@ function mk(mode,w,kind){
     if(a&&b){const t=Math.random()<.5?a:b;
       return{mode:'combat',it:t,big:t.r[0],sub:'¿Cuál de estos es?',opts:shuffle([a,b]).map(x=>({label:x.jp,id:x.id,ok:x===t,glyph:1}))}}
     mode='quick'}
-  if(mode==='build'){const k=w===6?'dlg':'word',ok=i=>i.kind===k&&i.syl.length>1;let ws=poolFor(w,k).filter(ok);if(!ws.length)ws=unl().flatMap(x=>x.items).filter(ok);const it=pick(ws);
+  if(mode==='build'){const k=w===6?'dlg':'word',ok=i=>i.kind===k&&i.syl.length>1;let ws=poolFor(w,k).filter(ok);if(!ws.length)ws=unl().flatMap(x=>x.items).filter(ok);const it=forcedItem||pick(ws);
     let sh=shuffle(it.syl);if(sh.length>1&&sh.join('')===it.syl.join(''))sh=sh.reverse();
     return{mode:'build',it,big:it.kind==='dlg'?sm(it.es):it.es,sub:(it.kind==='dlg'?'Ordená las palabras · ':'Ordená las sílabas · ')+it.r[0],shuf:sh}}
   if(mode==='read'){const base=poolFor(w,kind),cand=base.filter(i=>i.kind!=='part'),pool=cand.length?cand:allK();
-    const it=pick(pool),its=[it];
-    if(it.kind==='kana'){const s=rec(it.id).s,L=s>=4?3:s>=3?2:1,ks=pool.filter(i=>i.kind==='kana');for(let k=1;k<L&&ks.length>1;k++)its.push(pick(ks))}
+    const it=forcedItem||pick(pool),its=[it];
+    if(it.kind==='kana'&&!forcedItem){const s=rec(it.id).s,L=s>=4?3:s>=3?2:1,ks=pool.filter(i=>i.kind==='kana');for(let k=1;k<L&&ks.length>1;k++)its.push(pick(ks))}
     return{mode:'read',it,its,big:its.map(i=>i.jp).join(''),sub:'Escribí la lectura en romaji',ans:vr(its)}}
-  const it=pick(poolFor(w,kind));
+  const it=forcedItem||pick(poolFor(w,kind));
   if(it.kind==='dlg'){const candidates=unl().flatMap(x=>x.items).filter(x=>x.kind==='dlg'&&x!==it),fresh=candidates.filter(x=>!recentDistractors.includes(x.id)),o=shuffle(fresh.length>=3?fresh:candidates);
     if(Math.random()<.5){rememberDistractors(o.slice(0,3));return{mode:'quick',it,big:sm(it.jp),sub:'¿Qué significa?',opts:shuffle([it,...o.slice(0,3)]).map(x=>({label:x.es,ok:x===it}))};}
     rememberDistractors(o.slice(0,3));return{mode:'quick',it,big:sm(it.jp),sub:'¿Qué respondés?',opts:shuffle([it,...o.slice(0,3)]).map(x=>({label:x.reply,ok:x===it}))}}
@@ -99,6 +99,9 @@ function mk(mode,w,kind){
     opts:shuffle([it,...distract(it,4)]).map(x=>({label:label(x),id:x.id,ok:x===it}))}}
 
 export function beginSession(){const S=get();S.streak=0;save()}
+// La cola vive solo durante la sesión: no agrega campos ni modifica el esquema persistido.
+export function beginReviewSession(){reviewQueue=shuffle(due());return reviewQueue.length}
+export function makeReviewQ(){const it=reviewQueue.shift();if(!it)return null;const q=mk('quick','all',undefined,it);curMode='quick';t0=Date.now();return q}
 export function markActiveDay(){const S=get(),td=today();if(S.lastActiveDay===td)return S.dailyStreak||0;S.dailyStreak=S.lastActiveDay===td-1?(S.dailyStreak||0)+1:1;S.lastActiveDay=td;S.bestDailyStreak=Math.max(S.bestDailyStreak||0,S.dailyStreak);save();return S.dailyStreak}
 export const day=()=>{const S=get(),t=new Date().toLocaleDateString('sv');if(S.day.d!==t)S.day={d:t,correct:0,sessions:0,streak:0,paid:{}};return S.day};
 export const MISSIONS=[{k:'correct',n:20,xp:60,t:'Acertar 20 respuestas'},{k:'sessions',n:2,xp:50,t:'Completar 2 sesiones'},{k:'streak',n:8,xp:40,t:'Lograr una racha de 8'}];

@@ -43,6 +43,7 @@ export interface NipponQuestEngineAdapter {
   startTraining(world?: number, mode?: "mix" | "quick" | "read" | "build" | "combat"): void;
   startPractice(mode: "exam" | "survival" | "review"): void;
   makeQuestion(mode: string, world?: number | "all"): EngineQuestion;
+  makeReviewQuestion(): EngineQuestion | null;
   gradeQuestion(question: EngineQuestion, correct: boolean, pickedId?: string): number;
   explainQuestion(question: EngineQuestion, pickedId?: string): string;
   finishSession(session: { mode: string; n: number; ok: number }): { msgs: string[]; pct: number | null };
@@ -124,8 +125,9 @@ export function createNipponQuestAdapter(): NipponQuestEngineAdapter {
     getDashboardSnapshot: async () => getSnapshot(),
     getDashboardSnapshotSync: () => getSnapshot(),
     startTraining: (world, mode = "mix") => { Engine.beginSession(); window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode, world: world ?? "all" } })); },
-    startPractice: (mode) => { Engine.beginSession(); window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode } })); },
+    startPractice: (mode) => { Engine.beginSession(); if (mode === "review") Engine.beginReviewSession(); window.dispatchEvent(new CustomEvent("nq:start-session", { detail: { mode } })); },
     makeQuestion: (mode, world = "all") => Engine.makeQ(mode, world),
+    makeReviewQuestion: () => Engine.makeReviewQ(),
     gradeQuestion: (question, correct, pickedId) => {
       const conf = !correct && pickedId && question.it?.id ? `${question.it.id}>${pickedId}` : null;
       return Engine.grade(question.its?.length ? question.its : [question.it], correct, conf);

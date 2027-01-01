@@ -6,7 +6,7 @@ const engineMode = (mode: SessionMode) => mode === "exam" ? "quick" : mode === "
 
 export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQuestEngineAdapter; mode: SessionMode; world: number | "all"; onExit: () => void }) {
   const target = mode === "exam" ? 20 : mode === "survival" ? 999 : 10;
-  const [question, setQuestion] = useState<EngineQuestion>(() => engine.makeQuestion(engineMode(mode), world));
+  const [question, setQuestion] = useState<EngineQuestion | null>(() => mode === "review" ? engine.makeReviewQuestion() : engine.makeQuestion(engineMode(mode), world));
   const [count, setCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const survivalDurationMs = mode === "survival" ? Math.max(6_000, 12_000 - Math.floor(correctCount / 3) * 500) : 0;
@@ -47,7 +47,12 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
       setPendingFinish(null);
       return;
     }
-    setQuestion(engine.makeQuestion(engineMode(mode), world));
+    const nextQuestion = mode === "review" ? engine.makeReviewQuestion() : engine.makeQuestion(engineMode(mode), world);
+    if (!nextQuestion) {
+      finish(count, correctCount);
+      return;
+    }
+    setQuestion(nextQuestion);
     setAnswer("");
     setBuilt([]);
     setFeedback("");
@@ -60,19 +65,25 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
       correct = Boolean(picked?.ok);
       pickedId = picked?.id;
     } else if (question.mode === "read") {
-      const accepted = (question.ans ?? []).map(value => value.toLowerCase().replace(/[\s'\-]/g, ""));
+      const accepted = (question!.ans ?? []).map(value => value.toLowerCase().replace(/[\s'\-]/g, ""));
       correct = accepted.includes(answer.toLowerCase().replace(/[\s'\-]/g, ""));
     } else if (question.mode === "build") {
-      correct = built.join("") === (question.it?.syl ?? []).join("");
+      correct = built.join("") === (question!.it?.syl ?? []).join("");
     }
-    engine.gradeQuestion(question, correct, pickedId);
+    engine.gradeQuestion(question!, correct, pickedId);
     const nextCount = count + 1;
     const nextCorrect = correctCount + (correct ? 1 : 0);
     setCount(nextCount);
     setCorrectCount(nextCorrect);
-    setFeedback((correct ? "¡Correcto! " : "No exactamente. ") + engine.explainQuestion(question, pickedId));
+    setFeedback((correct ? "¡Correcto! " : "No exactamente. ") + engine.explainQuestion(question!, pickedId));
     if ((mode === "survival" && !correct) || nextCount >= target) setPendingFinish({ n: nextCount, ok: nextCorrect });
   };
+
+  if (mode === "review" && !question) return <section className="mx-auto max-w-xl rounded-xl border border-[#30415F] bg-[#17243C] p-6 text-center" role="status">
+    <h1 className="text-2xl font-bold text-[#F4E3C4]">No hay elementos pendientes de repaso</h1>
+    <p className="mt-3 text-sm text-[#D7E0EF]">Cuando tengas elementos vencidos, aparecerán acá para practicar.</p>
+    <button onClick={onExit} className="mt-6 rounded-md bg-[#EDA9C1] px-5 py-2 font-semibold text-[#172039]">Volver al inicio</button>
+  </section>;
 
   if (done) return <section className="mx-auto max-w-xl rounded-xl border border-[#30415F] bg-[#17243C] p-6 text-center">
     <h1 className="text-2xl font-bold text-[#F4E3C4]">Sesión terminada</h1>
@@ -90,13 +101,13 @@ export function TrainingPage({ engine, mode, world, onExit }: { engine: NipponQu
     {mode === "survival" && <div role="timer" aria-live="off" data-window-ms={survivalDurationMs} className="flex items-center justify-between rounded-lg border border-[#405272] bg-[#1D2B45] px-3 py-2"><span className="text-xs font-semibold text-[#D7E0EF]">Tiempo restante</span><strong className="tabular-nums text-lg text-[#F4E3C4]">{Math.floor(remainingMs / 1000 / 60)}:{String(Math.floor(remainingMs / 1000) % 60).padStart(2, "0")}</strong></div>}
     <div className="h-1.5 overflow-hidden rounded-full bg-[#263753]"><div className="h-full bg-[#EDA9C1] transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: `${mode === "survival" ? (1 - remainingMs / survivalDurationMs) * 100 : Math.min(100, count / target * 100)}%` }} /></div>
     <article className="rounded-xl border border-[#30415F] bg-[#17243C] p-5">
-      <p className="text-sm text-[#C0CCE0]">{question.sub}</p>
-      <div className="my-6 text-center text-4xl font-semibold text-[#F4E3C4]">{(question.big ?? question.it?.jp ?? "").replace(/<[^>]*>/g, "")}</div>
-      {question.opts?.length ? <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {question.opts.map((option, index) => <button key={index} disabled={Boolean(feedback)} onClick={() => submit(option)} className="min-h-14 whitespace-normal break-words rounded-lg border border-[#526684] bg-[#22334E] px-4 py-3 text-center text-base font-medium leading-6 text-[#F5ECDA] transition-colors hover:border-[#EDA9C1] hover:bg-[#293D5B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] disabled:cursor-default disabled:opacity-70">{option.label}</button>)}
-      </div> : question.mode === "build" ? <div className="space-y-4">
+      <p className="text-sm text-[#C0CCE0]">{question!.sub}</p>
+      <div className="my-6 text-center text-4xl font-semibold text-[#F4E3C4]">{(question!.big ?? question!.it?.jp ?? "").replace(/<[^>]*>/g, "")}</div>
+      {question!.opts?.length ? <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {question!.opts!.map((option, index) => <button key={index} disabled={Boolean(feedback)} onClick={() => submit(option)} className="min-h-14 whitespace-normal break-words rounded-lg border border-[#526684] bg-[#22334E] px-4 py-3 text-center text-base font-medium leading-6 text-[#F5ECDA] transition-colors hover:border-[#EDA9C1] hover:bg-[#293D5B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EDA9C1] disabled:cursor-default disabled:opacity-70">{option.label}</button>)}
+      </div> : question!.mode === "build" ? <div className="space-y-4">
         <div className="min-h-12 rounded-lg border border-[#405272] p-3 text-center text-xl">{built.join(" ")}</div>
-        <div className="flex flex-wrap justify-center gap-2">{(question.shuf ?? []).map((syllable, index) => <button key={index} disabled={Boolean(feedback)} onClick={() => setBuilt(current => [...current, syllable])} className="rounded-md bg-[#263956] px-3 py-2">{syllable}</button>)}</div>
+        <div className="flex flex-wrap justify-center gap-2">{(question!.shuf ?? []).map((syllable, index) => <button key={index} disabled={Boolean(feedback)} onClick={() => setBuilt(current => [...current, syllable])} className="rounded-md bg-[#263956] px-3 py-2">{syllable}</button>)}</div>
         <div className="flex gap-2"><button disabled={Boolean(feedback)} onClick={() => setBuilt([])} className="rounded-md border border-[#405272] px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40">Borrar</button><button disabled={Boolean(feedback)} onClick={() => submit()} className="rounded-md bg-[#EDA9C1] px-4 py-2 font-semibold text-[#172039] disabled:cursor-not-allowed disabled:opacity-40">Comprobar</button></div>
       </div> : <form onSubmit={event => { event.preventDefault(); submit(); }} className="flex gap-2">
         <input value={answer} onChange={event => setAnswer(event.target.value)} disabled={Boolean(feedback)} className="min-w-0 flex-1 rounded-md border border-[#405272] bg-[#101B31] px-3 py-2" placeholder="Escribí tu respuesta" />
