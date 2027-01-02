@@ -657,6 +657,13 @@ test('review with no overdue items shows an empty state without recording a sess
   await page.addInitScript(() => localStorage.clear());
   await page.goto('./');
   await page.waitForFunction(() => localStorage.getItem('nippon:v1') !== null);
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('nippon:v1') || '{}');
+    const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 86_400_000);
+    Object.values(state.items ?? {}).forEach((item: { d?: number }) => { item.d = today + 1; });
+    localStorage.setItem('nippon:v1', JSON.stringify(state));
+  });
+  await page.reload();
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('nippon:v1') || '{}'));
   await page.getByRole('button', { name: 'Repasar ahora', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'No hay elementos pendientes de repaso' })).toBeVisible();
@@ -672,6 +679,7 @@ test('review asks a due curriculum item and records one completed review session
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem('nippon:v1') || '{}');
     const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 86_400_000);
+    Object.values(state.items ?? {}).forEach((item: { d?: number }) => { item.d = today + 1; });
     state.items['あ'] = { s: 4, ok: 5, ko: 0, d: today - 1 };
     localStorage.setItem('nippon:v1', JSON.stringify(state));
   });
